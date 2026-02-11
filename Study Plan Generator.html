@@ -1,0 +1,4121 @@
+<!DOCTYPE html>
+<!-- saved from url=(0044)file:///C:/Users/Amr1/Desktop/CSCourses.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style>body {transition: opacity ease-in 0.2s; } 
+body[unresolved] {opacity: 0; display: block; overflow: hidden; position: relative; } 
+</style>
+    <style>
+      body {
+        font-family: sans-serif;
+      }
+
+      .course {
+        border: 1px solid darkgray;
+        text-align: center;
+        padding: 5px;
+        transition-property: background-color;
+        transition-duration: 1s;
+        cursor: pointer;
+      }
+
+      .course:hover {
+        opacity: 0.8;
+        /*text-shadow: 0px 0px 3px #FFF;*/
+      }
+
+      .header {
+        text-align: center;
+        border: 1px solid black;
+        background-color: #777;
+        color: white;
+        font-weight: bold;
+        text-shadow: 0px 1px 2px black;
+      }
+
+      .prev {
+        background-color: #ccbbff;
+      }
+
+      .direct {
+        background-color: lightBlue;
+      }
+
+      .selected {
+        background-color: #a0dda0;
+      }
+
+      .next {
+        background-color: #ffeeaa;
+      }
+
+      h2 {
+        text-align: center;
+        font-family: serif;
+      }
+
+      input {
+        margin-top: 7px;
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        line-height: 24px;
+        margin-bottom: 10px;
+        width: 48px;
+        height: 24px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        border-radius: 24px;
+        transition: 0.4s;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: #2196f3;
+      }
+
+      input:focus + .slider {
+        box-shadow: 0 0 1px #2196f3;
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(24px);
+      }
+
+      #div_sel {
+        color: darkgray;
+        margin: 10px;
+      }
+
+      /* Drag and Drop Styles */
+      .semester-course-item {
+        cursor: grab;
+        transition: all 0.2s ease;
+        position: relative;
+      }
+
+      .semester-course-item:active {
+        cursor: grabbing;
+      }
+
+      .semester-course-item.dragging {
+        opacity: 0.5;
+        transform: scale(0.95);
+        cursor: grabbing;
+      }
+
+      .semester-courses {
+        min-height: 60px;
+        transition: background-color 0.2s ease;
+      }
+
+      .semester-courses.drag-over {
+        background-color: #e3f2fd;
+        border: 2px dashed #2196F3;
+        border-radius: 8px;
+      }
+
+      .semester-card {
+        position: relative;
+      }
+
+      .semester-card.invalid-drop {
+        background-color: #ffebee;
+      }
+
+      .course-drag-handle {
+        display: inline-block;
+        margin-right: 8px;
+        color: #999;
+        cursor: grab;
+      }
+
+      .add-summer-btn {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #333;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.2s ease;
+      }
+
+      .add-summer-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+      }
+
+      .add-summer-after-btn {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #333;
+        border: none;
+        padding: 6px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .add-summer-after-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+      }
+
+      .summer-semester {
+        background: linear-gradient(135deg, #fff9e6, #fffbf0);
+        border-left: 4px solid #ffd700;
+      }
+
+      .delete-semester-btn {
+        background-color: #f44336;
+        color: white;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+        margin-left: 10px;
+      }
+
+      .delete-semester-btn:hover {
+        background-color: #d32f2f;
+      }
+
+      .validation-message {
+        background-color: #fff3cd;
+        border: 1px solid #ffc107;
+        color: #856404;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin: 10px 0;
+        font-size: 14px;
+        font-weight: 500;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .validation-message.error {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+      }
+
+      .validation-message.success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+      }
+
+      .validation-message.info {
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+        color: #0c5460;
+      }
+
+      .reset-plan-btn {
+        background-color: #ff9800;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-left: 10px;
+      }
+
+      .reset-plan-btn:hover {
+        background-color: #f57c00;
+      }
+
+      .export-btn {
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .export-btn:hover {
+        background-color: #229954;
+        transform: translateY(-1px);
+      }
+
+      .export-btn.xlsx {
+        background-color: #3498db;
+      }
+
+      .export-btn.xlsx:hover {
+        background-color: #2980b9;
+      }
+
+      .semester-actions {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin-top: 15px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+
+      #validationMessage {
+        flex: 1 1 100%;
+        min-width: 100%;
+      }
+
+      .program {
+        cursor: pointer;
+        font-size: xx-large;
+        color: lightgray;
+      }
+      .program.active {
+        color: red;
+      }
+
+      /* PDF Upload Interface */
+      .upload-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 24px;
+        margin: 20px auto;
+        max-width: 900px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .upload-box {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        border: 2px dashed #667eea;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .upload-box:hover {
+        border-color: #764ba2;
+        background: #f8f9ff;
+        transform: translateY(-2px);
+      }
+
+      .upload-box input[type="file"] {
+        display: none;
+      }
+
+      .upload-label {
+        display: inline-block;
+        padding: 12px 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .upload-label:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+      }
+
+      .upload-hint {
+        margin-top: 12px;
+        color: #666;
+        font-size: 14px;
+      }
+
+      /* Statistics Box */
+      .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      }
+
+      .stat-card h3 {
+        margin: 0 0 12px 0;
+        font-size: 14px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 8px;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #888;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 0.5s ease;
+      }
+
+      /* Debug Log */
+      .debug-container {
+        margin-top: 16px;
+      }
+
+      .debug-toggle {
+        background: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #667eea;
+        transition: all 0.3s ease;
+      }
+
+      .debug-toggle:hover {
+        background: #f8f9ff;
+      }
+
+      .debug-log {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        border-radius: 8px;
+        padding: 16px;
+        margin-top: 12px;
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+        max-height: 400px;
+        overflow-y: auto;
+        display: none;
+      }
+
+      .debug-log.show {
+        display: block;
+      }
+
+      .debug-line {
+        padding: 4px 0;
+        border-bottom: 1px solid #333;
+      }
+
+      .debug-success {
+        color: #4ec9b0;
+      }
+
+      .debug-error {
+        color: #f48771;
+      }
+
+      .debug-warning {
+        color: #dcdcaa;
+      }
+
+      /* Remaining Courses */
+      .remaining-courses {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      }
+
+      .remaining-courses h3 {
+        margin: 0 0 16px 0;
+        color: #333;
+        font-size: 18px;
+      }
+
+      .course-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .course-item {
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+      }
+
+      .course-item.available {
+        background: #e8f5e9;
+        border-left: 4px solid #4caf50;
+      }
+
+      .course-item.locked {
+        background: #ffebee;
+        border-left: 4px solid #f44336;
+      }
+
+      .course-item-name {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .course-item-code {
+        font-size: 12px;
+        color: #666;
+        margin-left: 8px;
+      }
+
+      .course-item-hours {
+        background: #667eea;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      /* Study Plan Styles */
+      .study-plan-container {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      }
+
+      .study-plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .study-plan-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+      }
+
+      .plan-selector {
+        display: flex;
+        gap: 8px;
+      }
+
+      .plan-option {
+        padding: 8px 16px;
+        border: 2px solid #667eea;
+        background: white;
+        color: #667eea;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+
+      .plan-option.active {
+        background: #667eea;
+        color: white;
+      }
+
+      .plan-option:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+      }
+
+      .generate-plan-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+
+      .generate-plan-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+      }
+
+      .semester-card {
+        background: #f8f9ff;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border-left: 4px solid #667eea;
+      }
+
+      .semester-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .semester-title {
+        font-weight: 600;
+        color: #333;
+        font-size: 16px;
+      }
+
+      .semester-hours {
+        background: #667eea;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .semester-courses {
+        display: grid;
+        gap: 8px;
+        min-height: 60px;
+        padding: 8px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+      }
+
+      .semester-course-item {
+        background: white;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #555;
+        border-left: 3px solid #667eea;
+        cursor: grab;
+        transition: all 0.2s ease;
+        user-select: none;
+      }
+
+      .semester-course-item:hover {
+        background-color: #f5f5f5;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transform: translateY(-1px);
+      }
+
+      .semester-course-item:active {
+        cursor: grabbing;
+      }
+
+      .semester-course-code {
+        font-weight: 600;
+        color: #667eea;
+        margin-right: 8px;
+      }
+
+      .plan-summary {
+        background: #e8f5e9;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 16px;
+        border-left: 4px solid #4caf50;
+      }
+
+      .plan-summary-title {
+        font-weight: 600;
+        color: #2e7d32;
+        margin-bottom: 8px;
+      }
+
+      .plan-summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        font-size: 14px;
+        color: #555;
+      }
+
+      .summer-semester {
+        background: #fff3e0;
+        border-left-color: #ff9800;
+      }
+
+      .summer-semester .semester-hours {
+        background: #ff9800;
+      }
+
+      .summer-semester .semester-course-item {
+        border-left-color: #ff9800;
+      }
+
+      .summer-semester .semester-course-code {
+        color: #ff9800;
+      }
+
+      .student-info {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 12px;
+      }
+
+      .student-info h4 {
+        margin: 0 0 8px 0;
+        color: #667eea;
+        font-size: 14px;
+      }
+
+      .student-info p {
+        margin: 4px 0;
+        font-size: 14px;
+        color: #666;
+      }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+      // Configure PDF.js worker
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    </script>
+    <script>
+      $(function () {
+        let courses = null;
+       
+        const ai_courses = {
+          //Sem1
+          IT111: {
+            name: "Electronics",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          MA111: {
+            name: "Mathematics1",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU111: {
+            name: "Technical Report Writing",
+            semester: 1,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          HU113: {
+            name: "Human Rights",
+            semester: 1,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          MA112: {
+            name: "Discrete Math",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT110: {
+            name: "Introduction to Computers",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          //Sem2
+          ST121: {
+            name: "Probability and Statistics-1",
+            semester: 2,
+            prerequisites: ["MA111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU112: {
+            name: "Creative and Scientific Thinking",
+            semester: 2,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          MA113: {
+            name: "Mathematics-2",
+            semester: 2,
+            prerequisites: ["MA111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU101: {
+            name: "Micro Economics",
+            semester: 2,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          IT113: {
+            name: "Logic Design",
+            semester: 2,
+            prerequisites: ["IT111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT114: {
+            name: "Programming Techniques",
+            semester: 2,
+            prerequisites: ["IT110"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          // Second Year
+          //Sem3
+          IT215: {
+            name: "Object Oriented Programing",
+            semester: 3,
+            prerequisites: ["IT114"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          DS211: {
+            name: "Introduction to Database systems",
+            semester: 3,
+            prerequisites: ["IT114"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          MA214: {
+            name: "Mathematics-3 ",
+            semester: 3,
+            prerequisites: ["MA113"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT231: {
+            name: "Computer Networks Technology",
+            semester: 3,
+            prerequisites: ["IT110"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          ST222: {
+            name: "Probability and Statistics-2",
+            semester: 3,
+            prerequisites: ["ST121"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS240: {
+            name: "Introduction to Software Engineering",
+            semester: 3,
+            prerequisites: ["IT114"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          //Sem 4
+          IT217: {
+            name: "Introduction to Operation Research",
+            semester: 4,
+            prerequisites: ["ST121", "IT114"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT216: {
+            name: "Data Structure",
+            semester: 4,
+            prerequisites: ["IT215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI321: {
+            name: "Machine Learning Fundamentals",
+            semester: 4,
+            prerequisites: ["MA214", "ST222"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT230: {
+            name: "Web Technology",
+            semester: 4,
+            prerequisites: ["IT215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU427: {
+            name: "Entrepreneurship",
+            semester: 4,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+
+          LB211: {
+            name: "Networking Fundamentals lab",
+            semester: 4,
+            prerequisites: ["IT231"],
+            hours: 2,
+            isTheoretical: false,
+          },
+
+          //Third year
+
+          AI341: {
+            name: "Computer Vision",
+            semester: 5,
+            prerequisites: ["IT215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI311: {
+            name: "Artificial intelligence",
+            semester: 5,
+            prerequisites: ["IT216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS319: {
+            name: "Operating Systems",
+            semester: 5,
+            prerequisites: ["IT216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI213: {
+            name: "Computational mathematics for learning and data analysis",
+            semester: 5,
+            prerequisites: ["MA214", "ST222"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT318: {
+            name: "Computer Organization",
+            semester: 5,
+            prerequisites: ["IT113", "IT216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT341: {
+            name: "Algorithms analysis and Design",
+            semester: 5,
+            prerequisites: ["IT216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          //Sem 6
+
+          AI331: {
+            name: "Reinforcement and Deep Learning",
+            semester: 6,
+            prerequisites: ["AI321"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI342: {
+            name: "Natural Languages Processing",
+            semester: 6,
+            prerequisites: ["AI321"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI343: {
+            name: "AI Systems Design and Implementation",
+            semester: 6,
+            prerequisites: ["AI321"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI351: {
+            name: "Intelligent Autonomous Robotics",
+            semester: 6,
+            prerequisites: ["IT113"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI361: {
+            name: "Big Data",
+            semester: 6,
+            prerequisites: ["AI213"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          // Fourth year
+
+          AI41X: {
+            name: "Image Processing",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI48X: {
+            name: "Bioinformatics Systems",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI4X1: {
+            name: "Artificial intelligence for Cybersecurity",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI212: {
+            name: "Reasoning and Knowledge Representation",
+            semester: 7,
+            prerequisites: ["MA214", "ST222"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          LB496: {
+            name: "Advanced Machine Learning lab",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: false,
+          },
+          PC401: {
+            name: "Graduation Project",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: false,
+          },
+
+          // Sem 8
+
+          AI43X: {
+            name: "Elective 4",
+            semester: 8,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI46X: {
+            name: "Elective 5",
+            semester: 8,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          LB497: {
+            name: "AI Cloud Services lab",
+            semester: 8,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: false,
+          },
+          HU402: {
+            name: "Fundamental of Management",
+            semester: 8,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          LB431: {
+            name: "Selected labs in AI ",
+            semester: 8,
+            prerequisites: ["AI311"],
+            hours: 3,
+            isTheoretical: false,
+          },
+          PC402: {
+            name: "Graduation Project",
+            semester: 8,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: false,
+          },
+          // Additional courses
+          TR: {
+            name: "Summer Training",
+            semester: 0,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: false,
+          },
+          BMA001: {
+            name: "Mathematics-0",
+            semester: 0,
+            prerequisites: [],
+            hours: 0,
+            isTheoretical: true,
+          },
+        };
+
+        const it_courses = {
+          //Sem1
+          IT111: {
+            name: "Electronics",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          MA111: {
+            name: "Mathematics1",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU111: {
+            name: "Technical Report Writing",
+            semester: 1,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          HU413: {
+            name: "Human Rights",
+            semester: 1,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          MA112: {
+            name: "Discrete Math",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT110: {
+            name: "Introduction to Computers",
+            semester: 1,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: true,
+          },
+          //Sem2
+          ST121: {
+            name: "Probability and Statistics-1",
+            semester: 2,
+            prerequisites: ["MA111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU112: {
+            name: "Creative and Scientific Thinking",
+            semester: 2,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          MA113: {
+            name: "Mathematics-2",
+            semester: 2,
+            prerequisites: ["MA111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU101: {
+            name: "Micro Economics",
+            semester: 2,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          IT113: {
+            name: "Logic Design",
+            semester: 2,
+            prerequisites: ["IT111"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS112: {
+            name: "Programming Language",
+            semester: 2,
+            prerequisites: ["IT110"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          // Second Year
+          //Sem3
+          CS215: {
+            name: "Object Oriented Programing",
+            semester: 3,
+            prerequisites: ["CS112"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          DS211: {
+            name: "Introduction to Database systems",
+            semester: 3,
+            prerequisites: ["CS112"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          MA214: {
+            name: "Mathematics-3 ",
+            semester: 3,
+            prerequisites: ["MA113"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT231: {
+            name: "Computer Networks Technology",
+            semester: 3,
+            prerequisites: ["IT110"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          ST222: {
+            name: "Probability and Statistics-2",
+            semester: 3,
+            prerequisites: ["ST121"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS240: {
+            name: "Introduction to Software Engineering",
+            semester: 3,
+            prerequisites: ["CS112"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          //Sem4
+          IT217: {
+            name: "Introduction to Operation Research",
+            semester: 4,
+            prerequisites: ["ST121", "CS112"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS216: {
+            name: "Data Structure",
+            semester: 4,
+            prerequisites: ["CS215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI321: {
+            name: "Machine Learning Fundamentals",
+            semester: 4,
+            prerequisites: ["MA214" , "ST222"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT230: {
+            name: "Web Technology",
+            semester: 4,
+            prerequisites: ["CS215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU427: {
+            name: "Entrepreneurship",
+            semester: 4,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          LB211: {
+            name: "Networking Fundamentals lab",
+            semester: 4,
+            prerequisites: ["IT231"],
+            hours: 2,
+            isTheoretical: false,
+          },
+
+          // Third year
+          //Sem  5
+          LB312: {
+            name: "Network Routing and Switching-Lab",
+            semester: 5,
+            prerequisites: ["LB211"],
+            hours: 2,
+            isTheoretical: false,
+          },
+          AI311: {
+            name: "Artificial intelligence",
+            semester: 5,
+            prerequisites: ["CS216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS319: {
+            name: "Operating Systems",
+            semester: 5,
+            prerequisites: ["CS216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT212: {
+            name: "Digital Signal Processing",
+            semester: 5,
+            prerequisites: ["MA214"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS318: {
+            name: "Computer Organization",
+            semester: 5,
+            prerequisites: ["IT113", "CS216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS341: {
+            name: "Algorithms analysis and Design",
+            semester: 5,
+            prerequisites: ["CS216"],
+            hours: 3,
+            isTheoretical: true,
+          },
+
+          // Sem 6
+          IT322: {
+            name: "Pattern Recognition",
+            semester: 6,
+            prerequisites: ["IT212" , "ST222"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT333: {
+            name: "Information Computer Networks Security",
+            semester: 6,
+            prerequisites: ["IT231"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI448: {
+            name: "op-Natural Language Processing",
+            semester: 6,
+            prerequisites: ["AI321"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          CS344: {
+            name: "Advanced Software Engineering",
+            semester: 6,
+            prerequisites: ["CS240"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT343: {
+            name: "Microcontroller",
+            semester: 6,
+            prerequisites: ["IT231"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          LB313: {
+            name: "Ethical Hacking-lab",
+            semester: 6,
+            prerequisites: ["IT231"],
+            hours: 2,
+            isTheoretical: false,
+          },
+
+          //Fourth year
+          // Sem 7
+
+          LB421: {
+            name: "Selected labs in Software Engineering",
+            semester: 7,
+            prerequisites: ["CS341", "CS344"],
+            hours: 2,
+            isTheoretical: false,
+          },
+          IT423: {
+            name: "Embedded Systems",
+            semester: 7,
+            prerequisites: ["IT343"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT221: {
+            name: "Computer Graphics",
+            semester: 7,
+            prerequisites: ["CS215"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT434: {
+            name: "Advanced Computer Networks",
+            semester: 7,
+            prerequisites: ["IT231"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          PC401: {
+            name: "Project (1)",
+            semester: 7,
+            prerequisites: [],
+            hours: 3,
+            isTheoretical: false,
+          },
+          IT438: {
+            name: "Communication Technology",
+            semester: 7,
+            prerequisites: ["IT231"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          // Sem 8
+          IT436:{
+            name: "Cloud Computing Networking",
+            semester: 8,
+            prerequisites: ["IT434"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          AI435: {
+            name: "Semantic Web and ontology",
+            semester: 8,
+            prerequisites: ["AI311", "IT230"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          IT439: {
+            name: "Wireless and Mobile Networks",
+            semester: 8,
+            prerequisites: ["IT434"],
+            hours: 3,
+            isTheoretical: true,
+          },
+          HU402: {
+            name: "Fundamental of Management",
+            semester: 8,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: true,
+          },
+          PC402: {
+            name: "Project (2)",
+            semester: 8,
+            prerequisites: ["PC401"],
+            hours: 3,
+            isTheoretical: false,
+          },
+          LB431: {
+            name: "Selected labs in AI",
+            semester: 8,
+            prerequisites: ["AI311"],
+            hours: 2,
+            isTheoretical: false,
+          },
+          // Additional courses
+          TR: {
+            name: "Summer Training",
+            semester: 0,
+            prerequisites: [],
+            hours: 2,
+            isTheoretical: false,
+          },
+          BMA001: {
+            name: "Mathematics-0",
+            semester: 0,
+            prerequisites: [],
+            hours: 0,
+            isTheoretical: true,
+          },
+        };
+
+        function populateCourses(cs) {
+          let coursesTable = document.querySelector("#courses_table");
+          coursesTable.innerHTML = "";
+          courses = cs;
+          Object.keys(courses).forEach(function (c) {
+            let key = c;
+            let course = courses[c];
+            addCourse(key, course);
+            var prerequisites = courses[c].prerequisites;
+            for (var pre of prerequisites) {
+              if (!courses[pre].nextCourses) {
+                courses[pre].nextCourses = [];
+              }
+              courses[pre].nextCourses.push(c);
+            }
+          });
+          selected = [];
+          $(".course").click(function () {
+            var code = this.id;
+            if (!document.querySelector("#selectMulti").checked) {
+              //multiple course selection is disabled
+              selected = [code];
+              $(".course").removeClass("prev");
+              $(".course").removeClass("direct");
+              $(".course").removeClass("selected");
+              $(".course").removeClass("next");
+              markDependency(code, 0);
+            } else {
+              if (selected.indexOf(code) > -1) {
+                //selected course; remove it
+                unselect(code);
+              } else {
+                select(code);
+              }
+            }
+            markNextCourses();
+            showSelected();
+          });
+        }
+        populateCourses(it_courses);
+
+        var selected = [];
+        var courseGrades = {}; // Store grades for each course
+        var courseAttempts = {}; // Store number of attempts for each course
+
+        $("#selectMulti").click(function () {
+          selected = [];
+          courseGrades = {}; // Clear grades
+          courseAttempts = {}; // Clear attempts
+          $(".course").removeClass("prev");
+          $(".course").removeClass("direct");
+          $(".course").removeClass("selected");
+          $(".course").removeClass("next");
+          $(".grade-badge").remove(); // Remove all grade badges
+          $(".attempts-badge").remove(); // Remove all attempts badges
+          showSelected();
+          if (this.checked) {
+            $("#legend tr:nth-child(2), #legend tr:nth-child(3)").hide();
+          } else {
+            $("#legend tr:nth-child(2), #legend tr:nth-child(3)").show();
+          }
+        });
+
+        function select(code, grade, attempts) {
+          selected.push(code);
+          $("#" + code).addClass("selected");
+          
+          console.log(`=== SELECT FUNCTION ===`);
+          console.log(`Code: ${code}, Grade: ${grade}, Attempts: ${attempts}`);
+          
+          // Store and display grade if provided
+          if (grade) {
+            courseGrades[code] = grade;
+            courseAttempts[code] = attempts || 1;
+            addBadgesToCourse(code, grade, attempts);
+          }
+        }
+        
+        // Helper function to add badges to a course (without selecting it)
+        function addBadgesToCourse(code, grade, attempts) {
+          const gradeColor = getGradeColor(grade);
+          console.log(`Grade color: ${gradeColor}`);
+          
+          // Build the badge HTML
+          let badgeHTML = `<span class="grade-badge" style="background-color: ${gradeColor}; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-left: 5px; font-weight: bold;">${grade}</span>`;
+          
+          // Add attempts badge if more than 1
+          if (attempts > 1) {
+            console.log(`Adding attempts badge: ×${attempts}`);
+            badgeHTML += `<span class="attempts-badge" style="background-color: #dc2626; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 3px; font-weight: bold;">×${attempts}</span>`;
+          }
+          
+          console.log(`Badge HTML: ${badgeHTML}`);
+          console.log(`Element #${code} exists: ${$("#" + code).length > 0}`);
+          console.log(`Element current text: "${$("#" + code).text()}"`);
+          
+          // Remove existing badges if any
+          $("#" + code + " .grade-badge").remove();
+          $("#" + code + " .attempts-badge").remove();
+          
+          // Add new badges
+          $("#" + code).append(badgeHTML);
+          
+          console.log(`After append, element text: "${$("#" + code).text()}"`);
+          console.log(`After append, element HTML: "${$("#" + code).html()}"`);
+        }
+        
+        function getGradeColor(grade) {
+          const gradeColors = {
+            'A+': '#10b981', 'A': '#34d399',
+            'B+': '#3b82f6', 'B': '#60a5fa',
+            'C+': '#f59e0b', 'C': '#fbbf24',
+            'D+': '#ef4444', 'D': '#f87171',
+            'P': '#8b5cf6', 'contd': '#6b7280',
+            'F': '#991b1b', 'Fr': '#991b1b', 'Abs': '#991b1b', 'NP': '#991b1b'
+          };
+          return gradeColors[grade] || '#6b7280';
+        }
+
+        function unselect(code) {
+          selected.splice(selected.indexOf(code), 1);
+          $("#" + code).removeClass("selected");
+          
+          // Remove grade and attempts badges
+          $("#" + code + " .grade-badge").remove();
+          $("#" + code + " .attempts-badge").remove();
+          delete courseGrades[code];
+          delete courseAttempts[code];
+
+          if (!courses[code].nextCourses) return;
+
+          for (var i = 0; i < courses[code].nextCourses.length; i++) {
+            var nxt = courses[code].nextCourses[i];
+            if (selected.indexOf(nxt) > -1) {
+              unselect(nxt);
+            }
+          }
+        }
+
+        function showSelected() {
+          var credits = 0;
+          for (var c of selected) {
+            credits += courses[c].hours;
+          }
+
+          //$("#div_sel").html("Selected credit hours: " + credits);
+        }
+
+        function markDependency(start, level) {
+          switch (level) {
+            case 0:
+              $("#" + start).addClass("selected");
+              break;
+            case 1:
+              $("#" + start).addClass("direct");
+              break;
+            default:
+              $("#" + start).addClass("prev");
+              break;
+          }
+
+          for (var dep of courses[start].prerequisites) {
+            markDependency(dep, level + 1);
+          }
+        }
+
+        function markNextCourses() {
+          $(".course").removeClass("next");
+          for (var s of selected) {
+            if (!courses[s].nextCourses) continue;
+            for (var next of courses[s].nextCourses) {
+              if (selected.indexOf(next) == -1) $("#" + next).addClass("next");
+            }
+          }
+        }
+
+        function addCourse(id, course) {
+          let semesterRow = document.querySelector(
+            `#semester-${course.semester}`
+          );
+          if (semesterRow == null) {
+            let coursesTable = document.querySelector("#courses_table");
+            semesterRow = document.createElement("tr");
+            semesterRow.id = `semester-${course.semester}`;
+            let td = document.createElement("td");
+            td.className = "header";
+            td.textContent = `Semester ${course.semester}`;
+            semesterRow.appendChild(td);
+            coursesTable.appendChild(semesterRow);
+          }
+          course_td = document.createElement("td");
+          course_td.setAttribute("id", id);
+          course_td.className = "course";
+          course_td.textContent = course.name;
+          semesterRow.appendChild(course_td);
+        }
+
+        $(".program").click((ev) => {
+          let it = document.querySelector("#it");
+          let ai = document.querySelector("#ai");
+        
+          it.classList.remove("active");
+          ai.classList.remove("active");
+         
+
+          ev.target.classList.add("active");
+
+          if (ev.target.id === "it") {
+            console.log("it selected");
+            populateCourses(it_courses);
+          } else if (ev.target.id === "ai") {
+            console.log("ai selected");
+            populateCourses(ai_courses);
+          } 
+        });
+
+        // ========================================
+        // PDF AUTO-SELECTION FUNCTIONALITY
+        // ========================================
+
+        let debugLog = [];
+
+        function addDebugLog(message, type = 'info') {
+          const timestamp = new Date().toLocaleTimeString();
+          debugLog.push({ timestamp, message, type });
+          updateDebugDisplay();
+        }
+
+        function updateDebugDisplay() {
+          const debugElement = document.getElementById('debugLog');
+          debugElement.innerHTML = debugLog.map(log => {
+            const className = log.type === 'success' ? 'debug-success' : 
+                             log.type === 'error' ? 'debug-error' : 
+                             log.type === 'warning' ? 'debug-warning' : '';
+            return `<div class="debug-line ${className}">[${log.timestamp}] ${log.message}</div>`;
+          }).join('');
+        }
+
+        document.getElementById('debugToggle').addEventListener('click', function() {
+          const debugLogEl = document.getElementById('debugLog');
+          debugLogEl.classList.toggle('show');
+          this.textContent = debugLogEl.classList.contains('show') ? '🔍 Hide Debug Log' : '🔍 Show Debug Log';
+        });
+
+        // Course name normalization for matching
+        function normalizeName(name) {
+          if (!name) return '';
+          return name.toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')  // Remove special chars
+            .replace(/\s+/g, ' ')          // Normalize spaces
+            .trim();
+        }
+
+        // Remove filler words
+        function removeFillers(name) {
+          const fillers = ['and', 'the', 'of', 'to', 'in', 'systems', 'system', 'a', 'an'];
+          return name.split(' ').filter(word => !fillers.includes(word)).join(' ');
+        }
+
+        // Calculate similarity between two strings
+        function similarity(s1, s2) {
+          const longer = s1.length > s2.length ? s1 : s2;
+          const shorter = s1.length > s2.length ? s2 : s1;
+          if (longer.length === 0) return 1.0;
+          const editDistance = levenshteinDistance(longer, shorter);
+          return (longer.length - editDistance) / longer.length;
+        }
+
+        function levenshteinDistance(s1, s2) {
+          const costs = [];
+          for (let i = 0; i <= s1.length; i++) {
+            let lastValue = i;
+            for (let j = 0; j <= s2.length; j++) {
+              if (i === 0) {
+                costs[j] = j;
+              } else if (j > 0) {
+                let newValue = costs[j - 1];
+                if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+                  newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                }
+                costs[j - 1] = lastValue;
+                lastValue = newValue;
+              }
+            }
+            if (i > 0) costs[s2.length] = lastValue;
+          }
+          return costs[s2.length];
+        }
+
+        // Smart course matching
+        function matchCourse(pdfCourseName, pdfCourseCode) {
+          // Normalize: Remove spaces from course code
+          const normalizedCode = pdfCourseCode.replace(/\s+/g, '');
+          
+          // Known code aliases (when PDF uses different code than HTML)
+          const codeAliases = {
+            'HU113': 'HU413',
+            'IT240': 'CS240',
+            'CS240': 'IT240',
+          };
+          
+          // Try alias first
+          const aliasCode = codeAliases[normalizedCode];
+          if (aliasCode && courses[aliasCode]) {
+            return { code: aliasCode, name: courses[aliasCode].name, score: 1.0 };
+          }
+          
+          // Try normalized code
+          if (courses[normalizedCode]) {
+            return { code: normalizedCode, name: courses[normalizedCode].name, score: 1.0 };
+          }
+          
+          // Try original code
+          if (courses[pdfCourseCode]) {
+            return { code: pdfCourseCode, name: courses[pdfCourseCode].name, score: 1.0 };
+          }
+          
+          // No match
+          return null;
+        }
+
+        // Check if grade is passing - EXPLICIT LIST ONLY
+        function isPassingGrade(grade) {
+          // ONLY these grades are passing - everything else is FAILING
+          const passingGrades = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'P', 'contd'];
+          const isPassing = passingGrades.includes(grade);
+          
+          // Explicit check for common failing grades to catch errors
+          const failingGrades = ['F', 'Fr', 'Abs', 'NP', 'W', 'I'];
+          if (failingGrades.includes(grade)) {
+            return false; // Explicitly return false for known failing grades
+          }
+          
+          return isPassing;
+        }
+
+        // Parse PDF and extract courses
+        async function parsePDF(file) {
+          try {
+            addDebugLog('📄 Loading PDF file...', 'info');
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            
+            let fullText = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const textContent = await page.getTextContent();
+              const pageText = textContent.items.map(item => item.str).join(' ');
+              fullText += pageText + '\n';
+            }
+
+            addDebugLog('✅ PDF loaded successfully', 'success');
+            return extractCoursesFromText(fullText);
+          } catch (error) {
+            addDebugLog(`❌ Error parsing PDF: ${error.message}`, 'error');
+            return null;
+          }
+        }
+
+        // Extract courses from text
+        function extractCoursesFromText(text) {
+          const courses = [];
+          
+          // Pattern 1: CODE NAME CREDITS MAX POINTS GRADE (normal order)
+          // Allow optional space in course code: IT231 or IT 231
+          // UPDATED: Grade can be empty (0) for currently registered courses
+          const pattern1 = /([A-Z]{2,4}\s?\d{3,4}|TR|BMA\d{3})\s+(.+?)\s+\d+\s+[\d.]+\s+[\d.]+\s+(A\+|B\+|C\+|D\+|Abs|Fr|NP|contd|A|B|C|D|F|P|0|)(?=\s|$)/g;
+          
+          // Pattern 2: GRADE POINTS MAX CREDITS NAME CODE (reversed order)
+          // UPDATED: Grade can be empty (0) for currently registered courses
+          const pattern2 = /(A\+|B\+|C\+|D\+|Abs|Fr|NP|contd|A|B|C|D|F|P|0|)(?=\s)\s+[\d.]+\s+[\d.]+\s+\d+\s+(.+?)\s+([A-Z]{2,4}\s?\d{3,4}|TR|BMA\d{3})/g;
+          
+          let match;
+          
+          // Try pattern 1 (normal order)
+          while ((match = pattern1.exec(text)) !== null) {
+            const [, code, name, grade] = match;
+            const gradeValue = grade.trim() === '0' ? '' : grade.trim(); // Convert "0" to empty string
+            courses.push({
+              code: code.trim(),
+              name: name.trim(),
+              grade: gradeValue
+            });
+            console.log(`📄 Extracted (P1): ${code.trim()} - ${name.trim()} - Grade: "${gradeValue}"`);
+          }
+          
+          // Try pattern 2 (reversed order)
+          while ((match = pattern2.exec(text)) !== null) {
+            const [, grade, name, code] = match;
+            const gradeValue = grade.trim() === '0' ? '' : grade.trim(); // Convert "0" to empty string
+            courses.push({
+              code: code.trim(),
+              name: name.trim(),
+              grade: gradeValue
+            });
+            console.log(`📄 Extracted (P2): ${code.trim()} - ${name.trim()} - Grade: "${gradeValue}"`);
+          }
+
+          addDebugLog(`📊 Found ${courses.length} course entries in document (including duplicates and retakes)`, 'info');
+          
+          // Don't deduplicate here - return ALL courses including retakes
+          // The autoSelectCourses function will handle deduplication and count attempts
+
+          // Extract student info
+          const studentInfo = {
+            name: text.match(/اسم الطالب\s*:\s*([^\n]+)/)?.[1]?.trim(),
+            id: text.match(/رقم الطالب\s*:\s*(\d+)/)?.[1]?.trim(),
+            level: text.match(/المستوى\s*:\s*([^\n]+)/)?.[1]?.trim(),
+            gpa: text.match(/المعدل التراكمي\s*:\s*(\d+\.\d+)/)?.[1]
+          };
+          
+          return { courses: courses, studentInfo }; // Return ALL courses, not deduplicated
+        }
+
+        // Auto-select courses from PDF/Excel
+        function autoSelectCourses(pdfCourses) {
+          document.querySelector("#selectMulti").checked = true;
+          selected = [];
+          courseGrades = {}; // Clear grades
+          courseAttempts = {}; // Clear attempts - will store ALL attempts (passing AND failing)
+          $(".course").removeClass("prev direct selected next");
+          $(".grade-badge").remove(); // Remove all existing grade badges
+          $(".attempts-badge").remove(); // Remove all existing attempts badges
+
+          const coursesByCode = {};
+          
+          // Separate completed courses from currently registered (no grade)
+          const completedCourses = pdfCourses.filter(c => c.grade && c.grade.trim() !== '');
+          const registeredCourses = pdfCourses.filter(c => !c.grade || c.grade.trim() === '');
+          
+          if (registeredCourses.length > 0) {
+            addDebugLog(`\n📌 CURRENTLY REGISTERED (${registeredCourses.length} courses, will not be marked as completed):`, 'warning');
+            registeredCourses.forEach(c => {
+              addDebugLog(`   ⏳ ${c.code} - ${c.name}`, 'info');
+            });
+          }
+          
+          addDebugLog(`\n✅ PROCESSING ${completedCourses.length} COMPLETED COURSES:`, 'info');
+          
+          completedCourses.forEach(pdfCourse => {
+            const code = pdfCourse.code;
+            if (!coursesByCode[code]) {
+              coursesByCode[code] = [];
+            }
+            coursesByCode[code].push(pdfCourse);
+          });
+
+          let matched = 0;
+          let notMatched = 0;
+
+          for (const [code, attempts] of Object.entries(coursesByCode)) {
+            const gradeValue = {
+              'A+': 10, 'A': 9, 'B+': 8, 'B': 7, 'C+': 6, 'C': 5,
+              'D+': 4, 'D': 3, 'P': 2, 'contd': 1,
+              'F': -1, 'Fr': -1, 'Abs': -1, 'NP': -1
+            };
+            
+            attempts.sort((a, b) => (gradeValue[b.grade] || -99) - (gradeValue[a.grade] || -99));
+            const bestAttempt = attempts[0];
+            const attemptCount = attempts.length; // Count how many times
+
+            if (attemptCount > 1) {
+              const allGrades = attempts.map(a => a.grade).join(', ');
+              addDebugLog(`🔄 ${code} has ${attemptCount} attempts (${allGrades}) → Using best: ${bestAttempt.grade}`, 'info');
+            }
+
+            const passing = isPassingGrade(bestAttempt.grade);
+            
+            // Match the course to get the actual course code from our system
+            const match = matchCourse(bestAttempt.name, bestAttempt.code);
+            
+            if (match) {
+              // ALWAYS store attempt count and grade for matched courses (whether passing or not)
+              courseAttempts[match.code] = attemptCount;
+              courseGrades[match.code] = bestAttempt.grade;
+              
+              if (!passing) {
+                // Course failed - DON'T select it but SHOW the badges
+                addBadgesToCourse(match.code, bestAttempt.grade, attemptCount);
+                addDebugLog(`⏭️ Skipped ${code} - ${bestAttempt.name} (Grade: ${bestAttempt.grade} - NOT PASSING) - ${attemptCount} attempt(s) tracked`, 'warning');
+                continue;
+              }
+              
+              // Course passed - select it (which will also add badges)
+              if (!selected.includes(match.code)) {
+                select(match.code, bestAttempt.grade, attemptCount); // Pass attempt count
+                matched++;
+                addDebugLog(`✅ ${bestAttempt.code} → ${match.code} (Grade: ${bestAttempt.grade}, Attempts: ${attemptCount})`, 'success');
+              }
+            } else {
+              notMatched++;
+              addDebugLog(`❌ No match: ${bestAttempt.code} - ${bestAttempt.name}`, 'error');
+            }
+          }
+
+          markNextCourses();
+          showSelected();
+
+          addDebugLog(`\n📈 ${matched} matched, ${notMatched} not matched`, 'info');
+          
+          const uniqueSelected = [...new Set(selected)];
+          addDebugLog(`\n📋 SELECTED COURSES (${uniqueSelected.length}):`, 'success');
+          uniqueSelected.sort().forEach(code => {
+            addDebugLog(`   ✓ ${code}`, 'success');
+          });
+          
+          return { matched, notMatched };
+        }
+
+        // Calculate statistics
+        function calculateStatistics() {
+          // Get unique courses only (in case of duplicates in selected array)
+          const uniqueSelected = [...new Set(selected)];
+          
+          addDebugLog(`\n💯 CALCULATING STATISTICS FOR ${uniqueSelected.length} UNIQUE COURSES:`, 'info');
+          
+          let totalCredits = 0;
+          let completedCount = 0; // Only count courses that exist in the current program
+          let skippedCourses = []; // Track courses not found
+          
+          // Special course tracking
+          let specialCourses = {
+            TR: false,
+            BMA001: false,
+            PC401: false,
+            PC402: false
+          };
+          
+          let courseBreakdown = [];
+          
+          uniqueSelected.forEach(code => {
+            // ===== CRITICAL VALIDATION: Check if course exists in current program =====
+            if (!courses[code]) {
+              skippedCourses.push(code);
+              addDebugLog(`⚠️ WARNING: Course ${code} not found in current program - SKIPPED`, 'error');
+              return; // Skip this course
+            }
+            
+            completedCount++; // Only count if course exists
+            const hours = courses[code].hours;
+            const name = courses[code].name;
+            
+            // BMA001 has 0 hours, don't count in 135 total
+            if (code === 'BMA001') {
+              courseBreakdown.push(`   ${code}: ${name} - ${hours}h (NOT counted in 135h total)`);
+            } else {
+              totalCredits += hours;
+              courseBreakdown.push(`   ${code}: ${name} - ${hours}h ✓`);
+            }
+            
+            // Track special courses
+            if (specialCourses.hasOwnProperty(code)) {
+              specialCourses[code] = true;
+            }
+          });
+          
+          // Log skipped courses summary
+          if (skippedCourses.length > 0) {
+            addDebugLog(`\n⚠️ SKIPPED ${skippedCourses.length} COURSES NOT IN CURRENT PROGRAM:`, 'error');
+            addDebugLog(`   ${skippedCourses.join(', ')}`, 'error');
+            addDebugLog(`   💡 Tip: Make sure you selected the correct program (IT vs AI) at the top`, 'warning');
+          }
+          
+          // Log detailed breakdown
+          addDebugLog(`\n📊 CREDIT HOURS BREAKDOWN (${completedCount} courses):`, 'info');
+          courseBreakdown.forEach(line => addDebugLog(line, 'info'));
+          addDebugLog(`\n   TOTAL: ${totalCredits} credit hours`, 'success');
+
+          const percentage = Math.min(Math.round((totalCredits / 135) * 100), 100); // Cap at 100%
+          
+          // Update UI
+          document.getElementById('creditHours').textContent = `${totalCredits}/135`;
+          document.getElementById('creditProgress').style.width = `${percentage}%`;
+          document.getElementById('creditPercentage').textContent = `${percentage}% Complete`;
+          document.getElementById('completedCount').textContent = completedCount;
+          
+          const totalCourses = Object.keys(courses).length;
+          const remaining = totalCourses - completedCount;
+          document.getElementById('remainingCount').textContent = `${remaining} Remaining`;
+
+          // Log special course status
+          addDebugLog(`\n📋 Special Requirements:`, 'info');
+          addDebugLog(`   Summer Training (TR): ${specialCourses.TR ? '✅ Completed' : '❌ Not completed'}`, specialCourses.TR ? 'success' : 'warning');
+          addDebugLog(`   Mathematics-0 (BMA001): ${specialCourses.BMA001 ? '✅ Completed' : '❌ Not completed'} (0h - not counted)`, specialCourses.BMA001 ? 'success' : 'warning');
+          addDebugLog(`   Project 1 (PC401): ${specialCourses.PC401 ? '✅ Completed' : '❌ Not completed'}`, specialCourses.PC401 ? 'success' : 'warning');
+          addDebugLog(`   Project 2 (PC402): ${specialCourses.PC402 ? '✅ Completed' : '❌ Not completed'}`, specialCourses.PC402 ? 'success' : 'warning');
+          
+          addDebugLog(`\n💯 FINAL TOTAL: ${totalCredits}/135 credit hours (${percentage}%)`, totalCredits >= 135 ? 'success' : 'info');
+
+          return { totalCredits, completedCount, percentage };
+        }
+
+        // Show remaining courses
+        function showRemainingCourses() {
+          const courseListEl = document.getElementById('courseList');
+          courseListEl.innerHTML = '';
+
+          // Get unique selected courses
+          const uniqueSelected = [...new Set(selected)];
+          const remaining = [];
+          
+          for (const [code, course] of Object.entries(courses)) {
+            if (!uniqueSelected.includes(code)) {
+              const prereqsMet = course.prerequisites.every(prereq => uniqueSelected.includes(prereq));
+              // Get attempt count from courseAttempts if it exists
+              const attempts = courseAttempts[code] || 0;
+              remaining.push({ code, course, prereqsMet, attempts });
+            }
+          }
+
+          remaining.sort((a, b) => {
+            if (a.prereqsMet !== b.prereqsMet) return b.prereqsMet ? 1 : -1;
+            return a.course.semester - b.course.semester;
+          });
+
+          remaining.forEach(({ code, course, prereqsMet, attempts }) => {
+            const item = document.createElement('div');
+            item.className = `course-item ${prereqsMet ? 'available' : 'locked'}`;
+            
+            // Build the course info HTML
+            let attemptBadge = '';
+            if (attempts > 0) {
+              attemptBadge = `<span class="course-attempts-badge" style="background-color: #dc2626; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px; font-weight: bold;">×${attempts} attempt${attempts > 1 ? 's' : ''}</span>`;
+            }
+            
+            item.innerHTML = `
+              <div>
+                <span class="course-item-name">${course.name}</span>
+                <span class="course-item-code">(${code})</span>
+                ${attemptBadge}
+              </div>
+              <span class="course-item-hours">${course.hours}h</span>
+            `;
+            courseListEl.appendChild(item);
+          });
+        }
+
+        // ============ STUDY PLAN GENERATOR ============
+        
+        let generatedPlans = [];
+        let currentPlanIndex = 0;
+
+        // ============ ACADEMIC RULE ENGINE ============
+
+        // Convert course's semester number (1-8) to semester type (1 or 2)
+        // Semester 1,3,5,7 → Type 1 (can be taken in student terms 1,3,5,7)
+        // Semester 2,4,6,8 → Type 2 (can be taken in student terms 2,4,6,8)
+        function getSemesterType(courseSemester) {
+          return (courseSemester % 2 === 1) ? 1 : 2;
+        }
+
+        // Detect student's current term from transcript
+        // Courses with grades → completed
+        // Courses WITHOUT grades → currently registered (this is the CURRENT term)
+        function detectCurrentTerm(pdfCourses) {
+          let currentTerm = {
+            termNumber: null,
+            registeredCourses: [],
+            isDetected: false
+          };
+          
+          // Find courses without grades (currently registered)
+          // These will have grade="" or grade="0" or similar
+          const coursesWithoutGrades = pdfCourses.filter(c => 
+            !c.grade || c.grade.trim() === '' || c.grade === '0'
+          );
+          
+          if (coursesWithoutGrades.length > 0) {
+            addDebugLog(`📋 Found ${coursesWithoutGrades.length} currently registered courses (no grades):`, 'info');
+            coursesWithoutGrades.forEach(c => {
+              addDebugLog(`   📌 ${c.code} - ${c.name}`, 'info');
+            });
+            
+            // Try to determine term type by looking at the courses
+            // Most courses should be from the same semester type
+            const semesterTypes = [];
+            
+            coursesWithoutGrades.forEach(pdfCourse => {
+              const match = matchCourse(pdfCourse.name, pdfCourse.code);
+              if (match && courses[match.code]) {
+                const semesterType = getSemesterType(courses[match.code].semester);
+                semesterTypes.push(semesterType);
+              }
+            });
+            
+            if (semesterTypes.length > 0) {
+              // Use the most common semester type
+              const type1Count = semesterTypes.filter(t => t === 1).length;
+              const type2Count = semesterTypes.filter(t => t === 2).length;
+              const dominantType = type1Count > type2Count ? 1 : 2;
+              
+              // Estimate term number based on completed courses
+              // Count how many passed courses the student has
+              const passedCourses = pdfCourses.filter(c => 
+                c.grade && c.grade.trim() !== '' && c.grade !== '0' && isPassingGrade(c.grade)
+              ).length;
+              
+              // Rough estimate: 6-7 courses per term
+              // If student has ~16 courses, they're in term 3-4
+              // If student has ~30 courses, they're in term 5-6
+              let estimatedYear = Math.ceil(passedCourses / 14); // 14 courses per year (rough)
+              if (estimatedYear < 1) estimatedYear = 1;
+              if (estimatedYear > 4) estimatedYear = 4;
+              
+              // Calculate term number: year 1 = terms 1-2, year 2 = terms 3-4, etc.
+              const baseTermForYear = (estimatedYear - 1) * 2;
+              currentTerm.termNumber = baseTermForYear + dominantType;
+              
+              currentTerm.registeredCourses = coursesWithoutGrades;
+              currentTerm.isDetected = true;
+              
+              addDebugLog(`🎯 Detected: Term ${currentTerm.termNumber} (Type ${dominantType}, Year ${estimatedYear}, ${passedCourses} passed courses)`, 'success');
+            }
+          } else {
+            // No courses without grades - student has completed all courses in transcript
+            // Need to determine what semester they just finished
+            
+            // Get all courses with grades
+            const completedCourses = pdfCourses.filter(c => 
+              c.grade && c.grade.trim() !== '' && c.grade !== '0'
+            );
+            
+            // Match them to our course database and find their semester types
+            const semesterNumbers = [];
+            
+            completedCourses.forEach(pdfCourse => {
+              const match = matchCourse(pdfCourse.name, pdfCourse.code);
+              if (match && courses[match.code]) {
+                semesterNumbers.push(courses[match.code].semester);
+              }
+            });
+            
+            if (semesterNumbers.length > 0) {
+              // Find the most recent semester completed
+              const maxSemester = Math.max(...semesterNumbers);
+              
+              // Determine what the NEXT term should be
+              // If they finished semester 1 → next is semester 2 (term 2)
+              // If they finished semester 2 → next is semester 3 (term 3)
+              // etc.
+              const nextSemester = maxSemester + 1;
+              
+              // Convert next semester to term number
+              // Semester 1 → Term 1, Semester 2 → Term 2, etc.
+              currentTerm.termNumber = nextSemester;
+              
+              if (currentTerm.termNumber > 8) {
+                currentTerm.termNumber = 8; // Cap at term 8
+              }
+              
+              currentTerm.isDetected = true;
+              
+              const passedCourses = pdfCourses.filter(c => 
+                c.grade && isPassingGrade(c.grade)
+              ).length;
+              
+              addDebugLog(`🎯 Last completed semester: ${maxSemester}, Next term: ${currentTerm.termNumber} (${passedCourses} passed courses)`, 'success');
+            } else {
+              // Fallback: estimate based on passed courses count
+              const passedCourses = pdfCourses.filter(c => 
+                c.grade && c.grade.trim() !== '' && isPassingGrade(c.grade)
+              ).length;
+              
+              let estimatedYear = Math.ceil(passedCourses / 14);
+              if (estimatedYear < 1) estimatedYear = 1;
+              if (estimatedYear > 4) estimatedYear = 4;
+              
+              // Start from next term
+              const baseTermForYear = (estimatedYear - 1) * 2;
+              currentTerm.termNumber = baseTermForYear + 1; // Start from odd term of current year
+              currentTerm.isDetected = true;
+              
+              addDebugLog(`🎯 No current registration, estimated next term: ${currentTerm.termNumber} (${passedCourses} passed courses)`, 'info');
+            }
+          }
+          
+          return currentTerm;
+        }
+
+        // Validate current term registration
+        function validateCurrentRegistration(currentTerm, completedCourses) {
+          const violations = [];
+          
+          if (!currentTerm.isDetected) return { isValid: true, violations: [] };
+          
+          const termType = (currentTerm.termNumber % 2 === 1) ? 1 : 2;
+          
+          currentTerm.registeredCourses.forEach(pdfCourse => {
+            const match = matchCourse(pdfCourse.name, pdfCourse.code);
+            if (!match) return;
+            
+            const course = courses[match.code];
+            if (!course) return;
+            
+            // Check 1: Semester type matching
+            const courseSemesterType = getSemesterType(course.semester);
+            if (courseSemesterType !== termType) {
+              violations.push({
+                code: match.code,
+                reason: `Wrong term type - ${match.code} is semester ${courseSemesterType} course, but registered in term ${currentTerm.termNumber} (type ${termType})`
+              });
+            }
+            
+            // Check 2: Prerequisites
+            const unmetPrereqs = course.prerequisites.filter(prereq => !completedCourses.includes(prereq));
+            if (unmetPrereqs.length > 0) {
+              violations.push({
+                code: match.code,
+                reason: `Missing prerequisites: ${unmetPrereqs.join(', ')}`
+              });
+            }
+          });
+          
+          return {
+            isValid: violations.length === 0,
+            violations: violations
+          };
+        }
+
+        // Get available courses (prerequisites met)
+        function getAvailableCourses(completedCourses, remainingCourses) {
+          // Calculate current credit hours
+          const currentHours = completedCourses.reduce((sum, code) => {
+            // Don't count BMA001 (Math-0) toward credit hours
+            if (code === 'BMA001') return sum;
+            return sum + (courses[code]?.hours || 0);
+          }, 0);
+
+          return remainingCourses.filter(code => {
+            const course = courses[code];
+            
+            // Check regular prerequisites
+            const prereqsMet = course.prerequisites.every(prereq => completedCourses.includes(prereq));
+            if (!prereqsMet) return false;
+            
+            // Special rule: TR (Summer Training) requires 60+ credit hours
+            if (code === 'TR' && currentHours < 60) {
+              return false;
+            }
+            
+            // Special rule: PC401 (Project 1) requires 85+ credit hours
+            if (code === 'PC401' && currentHours < 85) {
+              return false;
+            }
+            
+            return true;
+          });
+        }
+
+        // Generate a study plan
+        function generateStudyPlan(strategy = 'balanced', startTerm = 3) {
+          const uniqueSelected = [...new Set(selected)];
+          const remaining = Object.keys(courses).filter(code => {
+            // Exclude completed courses and special courses
+            if (uniqueSelected.includes(code)) return false;
+            if (code === 'BMA001') return false; // Math-0 doesn't count
+            return true;
+          });
+
+          const plan = [];
+          let completed = [...uniqueSelected];
+          let toSchedule = [...remaining];
+          
+          // Calculate current credit hours
+          const calculateHours = (courseList) => {
+            return courseList.reduce((sum, code) => {
+              if (code === 'BMA001') return sum;
+              return sum + (courses[code]?.hours || 0);
+            }, 0);
+          };
+          
+          let currentHours = calculateHours(completed);
+          
+          // Start from detected or provided term
+          let currentTermNumber = startTerm;
+          let semesterCount = 0;
+          const maxSemesters = 12; // Safety limit
+
+          addDebugLog(`\n🎯 Planning starts from Term ${currentTermNumber} (${toSchedule.length} courses remaining, ${currentHours}h completed)`, 'info');
+          
+          // Log what courses need to be scheduled
+          const failedCourses = toSchedule.filter(code => {
+            return completed.includes(code) === false && 
+                   Object.keys(courses).includes(code);
+          });
+          
+          addDebugLog(`📝 Courses to schedule: ${toSchedule.join(', ')}`, 'info');
+
+          while (toSchedule.length > 0 && semesterCount < maxSemesters) {
+            // Determine term type (1 = odd/First, 2 = even/Second)
+            const termType = (currentTermNumber % 2 === 1) ? 1 : 2;
+            
+            addDebugLog(`\n--- Planning Term ${currentTermNumber} (Type ${termType}) ---`, 'info');
+            
+            // Calculate remaining hours
+            const remainingHours = calculateHours(toSchedule);
+            addDebugLog(`   Remaining to schedule: ${toSchedule.length} courses, ${remainingHours} hours`, 'info');
+            
+            // Determine semester limits
+            let maxHours = 18; // Default max
+            let minHours = 9;
+            
+            // FILTER: Get courses available for this term
+            let available = toSchedule.filter(code => {
+              const course = courses[code];
+              if (!course) {
+                addDebugLog(`   ❌ ${code}: Course not found in database`, 'error');
+                return false;
+              }
+              
+              // Rule 1: Semester type must match term type
+              const courseSemesterType = getSemesterType(course.semester);
+              if (courseSemesterType !== termType) {
+                addDebugLog(`   ⏭️ ${code} (Sem ${course.semester}): Wrong type (need type ${termType}, has type ${courseSemesterType})`, 'info');
+                return false;
+              }
+              
+              // Rule 2: Prerequisites must be met
+              const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+              if (!prereqsMet) {
+                const missing = course.prerequisites.filter(p => !completed.includes(p));
+                addDebugLog(`   ⏭️ ${code}: Missing prerequisites: ${missing.join(', ')}`, 'info');
+                return false;
+              }
+              
+              // Rule 3: TR requires 60+ hours (but TR can only be in summer, so skip in normal terms)
+              if (code === 'TR') {
+                addDebugLog(`   ⏭️ TR: Can only be taken in summer`, 'info');
+                return false;
+              }
+              
+              // Rule 4: PC401 requires 85+ hours
+              if (code === 'PC401' && currentHours < 85) {
+                addDebugLog(`   ⏭️ PC401: Not enough hours (${currentHours}/85)`, 'info');
+                return false;
+              }
+              
+              addDebugLog(`   ✅ ${code} (Sem ${course.semester}): Available`, 'success');
+              return true;
+            });
+            
+            addDebugLog(`   → ${available.length} courses available for this term`, 'info');
+            
+            // PRIORITIZE: Smart dependency management + fill to max
+            available = available.map(code => {
+              const unlocks = Object.keys(courses).filter(c => 
+                courses[c].prerequisites.includes(code) && toSchedule.includes(c)
+              ).length;
+              
+              // SPECIAL PRIORITY: Projects get highest priority when eligible
+              let priority = unlocks;
+              if (code === 'PC401' && currentHours >= 85) {
+                priority = 1000;
+              } else if (code === 'PC402' && completed.includes('PC401')) {
+                priority = 999;
+              }
+              
+              return { code, unlocks, priority, hours: courses[code].hours };
+            });
+            
+            // Sort by priority first, then by hours (to fill to max)
+            available.sort((a, b) => {
+              if (b.priority !== a.priority) return b.priority - a.priority;
+              return b.hours - a.hours;
+            });
+            
+            const availableCodes = available.map(item => item.code);
+            if (availableCodes.includes('PC401')) {
+              addDebugLog(`   🎯 PC401 prioritized (current hours: ${currentHours})`, 'success');
+            }
+            if (availableCodes.includes('PC402')) {
+              addDebugLog(`   🎯 PC402 prioritized`, 'success');
+            }
+            
+            available = available.map(item => item.code);
+            
+            // SELECT: Fill semester to max hours (18 or special limits)
+            const termCourses = [];
+            let termHours = 0;
+            
+            for (const code of available) {
+              const courseHours = courses[code].hours;
+              if (termHours + courseHours <= maxHours) {
+                termCourses.push(code);
+                termHours += courseHours;
+              }
+            }
+            
+            // If no courses can be added, break
+            if (termCourses.length === 0) {
+              addDebugLog(`   ⚠️ No courses available to schedule`, 'warning');
+              break;
+            }
+            
+            // Add term to plan
+            const year = Math.floor((currentTermNumber + 1) / 2) + 2024;
+            const termName = termType === 1 ? 'First' : 'Second';
+            
+            plan.push({
+              name: `${termName} Term ${year}-${year + 1}`,
+              courses: termCourses,
+              hours: termHours,
+              isSummer: false,
+              isSpecialCase: false
+            });
+            
+            // Mark courses as completed
+            completed.push(...termCourses);
+            toSchedule = toSchedule.filter(code => !termCourses.includes(code));
+            currentHours = calculateHours(completed);
+            
+            addDebugLog(`   ✅ Added ${termCourses.length} courses (${termHours}h). Total hours: ${currentHours}`, 'success');
+            
+            // ==========================================
+            // POST-SEMESTER CHECKS (IN SEQUENCE)
+            // ==========================================
+            
+            // CHECK 1: TR SUMMER (after even semesters with 60+ hours)
+            if (termType === 2 && toSchedule.includes('TR') && currentHours >= 60) {
+              addDebugLog(`\n   🌞 CHECK 1: TR CONDITION MET`, 'success');
+              addDebugLog(`      → Current semester is EVEN (Second Term)`, 'info');
+              addDebugLog(`      → Gained hours: ${currentHours} >= 60`, 'info');
+              addDebugLog(`      → TR not added yet`, 'info');
+              addDebugLog(`      → AUTO-ADDING TR Summer`, 'success');
+              
+              const trPrereqsMet = courses['TR'].prerequisites.every(prereq => completed.includes(prereq));
+              if (trPrereqsMet) {
+                plan.push({
+                  name: `Summer Term ${year}-${year + 1}`,
+                  courses: ['TR'],
+                  hours: 2,
+                  isSummer: true,
+                  isSpecialCase: false
+                });
+                
+                completed.push('TR');
+                toSchedule = toSchedule.filter(code => code !== 'TR');
+                currentHours = calculateHours(completed);
+                
+                addDebugLog(`      ✅ Added TR summer. Total hours: ${currentHours}`, 'success');
+              }
+            }
+            
+            // Recalculate remaining after potential TR addition
+            const newRemainingHours = calculateHours(toSchedule);
+            
+            // CHECK 3: SPECIAL SUMMER (after even, ≤12 hours remaining - REGARDLESS of type mix)
+            // This check must come BEFORE CHECK 2 because it's more specific
+            if (termType === 2 && newRemainingHours > 0 && newRemainingHours <= 12 && toSchedule.length > 0) {
+              // After even semester with ≤12h remaining, always use summer special case
+              addDebugLog(`\n   ⭐ CHECK 3: SPECIAL SUMMER CASE`, 'success');
+              addDebugLog(`      → Current semester is EVEN (Second Term)`, 'info');
+              addDebugLog(`      → Next would be ODD (First Term)`, 'info');
+              addDebugLog(`      → Remaining hours: ${newRemainingHours} (0 < hours <= 12)`, 'info');
+              addDebugLog(`      → Adding special summer with NO semester restrictions`, 'success');
+              
+              // Filter courses (can take ANY semester type, except PC401/PC402)
+              const summerCourses = toSchedule.filter(code => {
+                const course = courses[code];
+                if (!course) return false;
+                
+                // Check prerequisites
+                const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+                if (!prereqsMet) return false;
+                
+                // TR special requirement
+                if (code === 'TR' && currentHours < 60) return false;
+                
+                // PC401 and PC402 CANNOT be in summer
+                if (code === 'PC401' || code === 'PC402') {
+                  addDebugLog(`      ⏭️ ${code}: Cannot be taken in summer (projects restricted)`, 'warning');
+                  return false;
+                }
+                
+                return true;
+              });
+                
+              if (summerCourses.length > 0) {
+                let summerHours = 0;
+                const selectedSummer = [];
+                
+                // Prioritize and fill to max 12 hours
+                const prioritizedSummer = summerCourses.map(code => {
+                  const unlocks = Object.keys(courses).filter(c => 
+                    courses[c].prerequisites.includes(code) && toSchedule.includes(c)
+                  ).length;
+                  return { code, unlocks, hours: courses[code].hours };
+                }).sort((a, b) => {
+                  if (b.unlocks !== a.unlocks) return b.unlocks - a.unlocks;
+                  return b.hours - a.hours;
+                });
+                
+                for (const item of prioritizedSummer) {
+                  const hours = item.hours;
+                  if (summerHours + hours <= 12) {
+                    selectedSummer.push(item.code);
+                    summerHours += hours;
+                  }
+                }
+                
+                if (selectedSummer.length > 0) {
+                  plan.push({
+                    name: `Summer Term Special Case`,
+                    courses: selectedSummer,
+                    hours: summerHours,
+                    isSummer: true,
+                    isSpecialCase: true
+                  });
+                  
+                  completed.push(...selectedSummer);
+                  toSchedule = toSchedule.filter(code => !selectedSummer.includes(code));
+                  currentHours = calculateHours(completed);
+                  
+                  addDebugLog(`      ✅ Added special summer: ${selectedSummer.length} courses, ${summerHours}h`, 'success');
+                  addDebugLog(`      → Courses: ${selectedSummer.join(', ')}`, 'info');
+                }
+              }
+            }
+            
+            // Recalculate remaining again after potential summer addition
+            const finalRemainingHours = calculateHours(toSchedule);
+            
+            // CHECK 2: SPECIAL CASE 21-HOUR SEMESTER (same semester type, 0-21 hours)
+            // This check comes AFTER CHECK 3 (more general fallback)
+            if (finalRemainingHours > 0 && finalRemainingHours <= 21 && toSchedule.length > 0) {
+              // Check if all remaining courses are from same semester type
+              const remainingSemesterTypes = toSchedule.map(code => {
+                const course = courses[code];
+                return course ? getSemesterType(course.semester) : null;
+              }).filter(t => t !== null);
+              
+              const allType1 = remainingSemesterTypes.every(t => t === 1);
+              const allType2 = remainingSemesterTypes.every(t => t === 2);
+              
+              if (allType1 || allType2) {
+                const sameSemesterType = allType1 ? 1 : 2;
+                addDebugLog(`\n   ⭐ CHECK 2: SPECIAL CASE 21-HOUR SEMESTER`, 'success');
+                addDebugLog(`      → Remaining hours: ${finalRemainingHours} (0 < hours <= 21)`, 'info');
+                addDebugLog(`      → All courses are from ${allType1 ? 'ODD (First)' : 'EVEN (Second)'} semesters`, 'info');
+                addDebugLog(`      → Adding all as special 21-hour semester`, 'success');
+                
+                // Filter courses that meet prerequisites
+                const finalCourses = toSchedule.filter(code => {
+                  const course = courses[code];
+                  if (!course) return false;
+                  if (code === 'TR') return false; // TR only in summer
+                  
+                  const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+                  if (!prereqsMet) return false;
+                  
+                  if (code === 'PC401' && currentHours < 85) return false;
+                  
+                  return true;
+                });
+                
+                if (finalCourses.length > 0) {
+                  const finalHours = calculateHours(finalCourses);
+                  const nextTermNumber = currentTermNumber + 1;
+                  const nextTermType = (nextTermNumber % 2 === 1) ? 1 : 2;
+                  const nextYear = Math.floor((nextTermNumber + 1) / 2) + 2024;
+                  const nextTermName = nextTermType === 1 ? 'First' : 'Second';
+                  
+                  plan.push({
+                    name: `${nextTermName} Term ${nextYear}-${nextYear + 1}`,
+                    courses: finalCourses,
+                    hours: finalHours,
+                    isSummer: false,
+                    isSpecialCase: true
+                  });
+                  
+                  completed.push(...finalCourses);
+                  toSchedule = toSchedule.filter(code => !finalCourses.includes(code));
+                  currentHours = calculateHours(completed);
+                  
+                  addDebugLog(`      ✅ Added special 21-hour semester: ${finalCourses.length} courses, ${finalHours}h`, 'success');
+                }
+              }
+            }
+            
+            // Move to next term
+            currentTermNumber++;
+            if (currentTermNumber > 12) {
+              addDebugLog(`⚠️ Reached maximum term (12), stopping`, 'warning');
+              break;
+            }
+            
+            semesterCount++;
+          }
+          
+          // Add warning if not all courses could be scheduled
+          if (toSchedule.length > 0) {
+            addDebugLog(`\n⚠️ Warning: ${toSchedule.length} courses could not be scheduled:`, 'warning');
+            toSchedule.forEach(code => {
+              addDebugLog(`   - ${code}: ${courses[code]?.name}`, 'warning');
+            });
+          }
+          
+          return plan;
+        }
+
+        // Display study plan with drag-and-drop
+        function displayStudyPlan(planIndex) {
+          const plan = generatedPlans[planIndex];
+          if (!plan) return;
+
+          // Calculate initial completed hours (before the plan starts)
+          const initialCompletedHours = selected.reduce((sum, code) => {
+            if (code === 'BMA001') return sum;
+            return sum + (courses[code]?.hours || 0);
+          }, 0);
+
+          const displayDiv = document.getElementById('studyPlanDisplay');
+          displayDiv.innerHTML = '';
+
+          // Add action buttons at top
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'semester-actions';
+          actionsDiv.innerHTML = `
+            <button class="reset-plan-btn" id="resetPlanBtn">
+              🔄 Reset Plan
+            </button>
+            <button class="export-btn" id="exportTextBtn">
+              📄 Export as Text
+            </button>
+            <button class="export-btn xlsx" id="exportXlsxBtn">
+              📊 Export as XLSX
+            </button>
+            <div id="validationMessage"></div>
+          `;
+          displayDiv.appendChild(actionsDiv);
+
+          plan.semesters.forEach((semester, semesterIndex) => {
+            const semesterCard = document.createElement('div');
+            semesterCard.className = `semester-card ${semester.isSummer ? 'summer-semester' : ''}`;
+            semesterCard.dataset.semesterIndex = semesterIndex;
+
+            // Calculate gained hours up to this semester (including initial completed hours)
+            let gainedHours = initialCompletedHours;
+            for (let i = 0; i <= semesterIndex; i++) {
+              gainedHours += plan.semesters[i].hours;
+            }
+            
+            // Calculate remaining hours
+            const totalRequiredHours = 135;
+            const remainingHours = totalRequiredHours - gainedHours;
+            
+            // Count number of courses in this semester
+            const courseCount = semester.courses.length;
+
+            // Check if this is a special case
+            const specialCaseBadge = semester.isSpecialCase ? '<span style="background: #ff6b35; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-left: 8px;">⭐ Special Case</span>' : '';
+            
+            const semesterHeader = document.createElement('div');
+            semesterHeader.className = 'semester-header';
+            semesterHeader.innerHTML = `
+              <span class="semester-title">${semester.name}${specialCaseBadge}</span>
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end;">
+                <span class="semester-hours" id="hours-${semesterIndex}">${semester.hours} hours (${courseCount} courses)</span>
+                <span style="font-size: 12px; color: #666;">Gained: ${gainedHours}h | Remaining: ${remainingHours}h</span>
+              </div>
+              ${semester.isSummer ? '<button class="delete-semester-btn" data-semester="' + semesterIndex + '">❌ Delete</button>' : ''}
+            `;
+
+            const coursesDiv = document.createElement('div');
+            coursesDiv.className = 'semester-courses';
+            coursesDiv.dataset.semesterIndex = semesterIndex;
+
+            // Add placeholder if empty
+            if (semester.courses.length === 0) {
+              coursesDiv.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">Drop courses here</div>';
+            }
+
+            // Make drop zone
+            coursesDiv.addEventListener('dragover', handleDragOver);
+            coursesDiv.addEventListener('drop', handleDrop);
+            coursesDiv.addEventListener('dragleave', handleDragLeave);
+
+            semester.courses.forEach((code, courseIndex) => {
+              const course = courses[code];
+              if (!course) return;
+              
+              const courseItem = document.createElement('div');
+              courseItem.className = 'semester-course-item';
+              courseItem.draggable = true;
+              courseItem.dataset.courseCode = code;
+              courseItem.dataset.semesterIndex = semesterIndex;
+              courseItem.dataset.courseIndex = courseIndex;
+              
+              courseItem.innerHTML = `
+                <span class="course-drag-handle">⋮⋮</span>
+                <span class="semester-course-code">${code}</span>
+                ${course.name} (${course.hours}h)
+              `;
+
+              // Drag events
+              courseItem.addEventListener('dragstart', handleDragStart);
+              courseItem.addEventListener('dragend', handleDragEnd);
+
+              coursesDiv.appendChild(courseItem);
+            });
+
+            semesterCard.appendChild(semesterHeader);
+            semesterCard.appendChild(coursesDiv);
+            
+            // Add "Add Summer After This Semester" button ONLY after Second semesters (Spring)
+            // Summer comes after spring, not after fall
+            const isSecondSemester = semester.name.includes('Second Term') || semester.isSummer;
+            
+            if (isSecondSemester || semesterIndex === plan.semesters.length - 1) {
+              // Show after second semesters or after the last semester (for flexibility)
+              const addSummerDiv = document.createElement('div');
+              addSummerDiv.style.textAlign = 'center';
+              addSummerDiv.style.margin = '8px 0';
+              addSummerDiv.innerHTML = `
+                <button class="add-summer-after-btn" data-after-index="${semesterIndex}">
+                  ☀️ Add Summer After This
+                </button>
+              `;
+              semesterCard.appendChild(addSummerDiv);
+            }
+            
+            displayDiv.appendChild(semesterCard);
+          });
+
+          // Add summary
+          updatePlanSummary(plan);
+
+          // Add event listeners for action buttons
+          document.getElementById('resetPlanBtn').addEventListener('click', resetPlan);
+          document.getElementById('exportTextBtn').addEventListener('click', () => exportAsText(planIndex));
+          document.getElementById('exportXlsxBtn').addEventListener('click', () => exportAsXlsx(planIndex));
+          
+          // Delete semester buttons
+          document.querySelectorAll('.delete-semester-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+              const semIndex = parseInt(this.dataset.semester);
+              deleteSemester(semIndex);
+            });
+          });
+
+          // Add summer after buttons
+          document.querySelectorAll('.add-summer-after-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+              const afterIndex = parseInt(this.dataset.afterIndex);
+              addSummerSemesterAfter(afterIndex);
+            });
+          });
+        }
+
+        // Update plan summary
+        function updatePlanSummary(plan) {
+          const displayDiv = document.getElementById('studyPlanDisplay');
+          
+          // Remove old summary if exists
+          const oldSummary = displayDiv.querySelector('.plan-summary');
+          if (oldSummary) oldSummary.remove();
+
+          const totalHours = plan.semesters.reduce((sum, sem) => sum + sem.hours, 0);
+          const totalSemesters = plan.semesters.length;
+          const normalSemesters = plan.semesters.filter(s => !s.isSummer).length;
+          const summerSemesters = plan.semesters.filter(s => s.isSummer).length;
+
+          const summary = document.createElement('div');
+          summary.className = 'plan-summary';
+          summary.innerHTML = `
+            <div class="plan-summary-title">📊 Plan Summary</div>
+            <div class="plan-summary-stats">
+              <div><strong>Total Hours:</strong> ${totalHours}h</div>
+              <div><strong>Total Semesters:</strong> ${totalSemesters}</div>
+              <div><strong>Normal Semesters:</strong> ${normalSemesters}</div>
+              <div><strong>Summer Semesters:</strong> ${summerSemesters}</div>
+            </div>
+          `;
+          displayDiv.appendChild(summary);
+        }
+
+        // Export as Text
+        function exportAsText(planIndex) {
+          const plan = generatedPlans[planIndex];
+          if (!plan) return;
+
+          let textContent = `Study Plan - ${plan.name}\n`;
+          textContent += `=${'='.repeat(60)}\n\n`;
+          
+          // Student info
+          if (studentInfo) {
+            textContent += `Student: ${studentInfo.name || 'N/A'}\n`;
+            textContent += `ID: ${studentInfo.id || 'N/A'}\n`;
+            textContent += `Level: ${studentInfo.level || 'N/A'}\n`;
+          }
+          
+          const totalHours = plan.semesters.reduce((sum, sem) => sum + sem.hours, 0);
+          const completedHours = selected.reduce((sum, code) => sum + (courses[code]?.hours || 0), 0);
+          const remainingHours = 135 - completedHours;
+          
+          textContent += `Total Credits: ${completedHours}/135\n`;
+          textContent += `GPA: ${studentInfo?.gpa || '0.00'}\n`;
+          textContent += `Generated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}\n`;
+          textContent += `\n${'-'.repeat(60)}\n\n`;
+
+          plan.semesters.forEach((semester, index) => {
+            // Calculate gained hours up to this semester (including initial completed hours)
+            let gainedHours = completedHours;
+            for (let i = 0; i <= index; i++) {
+              gainedHours += plan.semesters[i].hours;
+            }
+            
+            // Calculate remaining hours
+            const remainingHours = 135 - gainedHours;
+            const courseCount = semester.courses.length;
+            
+            const specialCase = semester.isSpecialCase ? ' ⭐ Special Case' : '';
+            textContent += `${semester.name} - ${semester.hours} hours (${courseCount} courses)${specialCase}\n`;
+            textContent += `Gained: ${gainedHours}h | Remaining: ${remainingHours}h\n`;
+            textContent += `${'-'.repeat(60)}\n`;
+            
+            semester.courses.forEach(code => {
+              const course = courses[code];
+              if (course) {
+                textContent += `  ${code.padEnd(10)} ${course.name.padEnd(45)} ${course.hours}h\n`;
+              }
+            });
+            textContent += `\n`;
+          });
+
+          textContent += `${'-'.repeat(60)}\n`;
+          textContent += `TOTAL: ${totalHours}h | ${plan.semesters.length} Semesters\n`;
+          textContent += `${'-'.repeat(60)}\n`;
+          textContent += `\nStudy Plan generated by Course Planning System\n`;
+          textContent += `This plan is subject to course availability and prerequisite validation\n`;
+
+          // Download
+          const blob = new Blob([textContent], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Study_Plan_${plan.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        // Export as XLSX
+        function exportAsXlsx(planIndex) {
+          const plan = generatedPlans[planIndex];
+          if (!plan) return;
+
+          // Create workbook
+          const wb = XLSX.utils.book_new();
+          
+          // Prepare data
+          const data = [];
+          
+          // Title
+          data.push([`Study Plan - ${plan.name}`]);
+          data.push([]);
+          
+          // Student info
+          if (studentInfo) {
+            data.push(['Student:', studentInfo.name || 'N/A']);
+            data.push(['ID:', studentInfo.id || 'N/A']);
+            data.push(['Level:', studentInfo.level || 'N/A']);
+          }
+          
+          const completedHours = selected.reduce((sum, code) => sum + (courses[code]?.hours || 0), 0);
+          data.push(['Total Credits:', `${completedHours}/135`]);
+          data.push(['GPA:', studentInfo?.gpa || '0.00']);
+          data.push(['Generated:', new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })]);
+          data.push([]);
+          
+          // Headers
+          data.push(['Course Code', 'Course Name', 'Hours', 'Type', 'Gained Hours', 'Remaining Hours']);
+
+          // Semesters and courses
+          plan.semesters.forEach((semester, index) => {
+            // Calculate gained hours up to this semester (including initial completed hours)
+            let gainedHours = completedHours;
+            for (let i = 0; i <= index; i++) {
+              gainedHours += plan.semesters[i].hours;
+            }
+            
+            // Calculate remaining hours
+            const remainingHours = 135 - gainedHours;
+            const courseCount = semester.courses.length;
+            
+            const specialCase = semester.isSpecialCase ? ' ⭐ Special Case' : '';
+            data.push([`${semester.name} - ${semester.hours} hours (${courseCount} courses)${specialCase}`, '', '', '', `${gainedHours}h`, `${remainingHours}h`]);
+            
+            semester.courses.forEach(code => {
+              const course = courses[code];
+              if (course) {
+                const courseType = course.hours === 2 ? 'Lab' : 'Theoretical';
+                data.push([code, course.name, `${course.hours}h`, courseType, '', '']);
+              }
+            });
+          });
+          
+          // Total
+          const totalHours = plan.semesters.reduce((sum, sem) => sum + sem.hours, 0);
+          data.push([]);
+          data.push(['TOTAL', '', `${totalHours}h`, `${plan.semesters.length} Semesters`]);
+
+          // Create worksheet
+          const ws = XLSX.utils.aoa_to_sheet(data);
+          
+          // Set column widths
+          ws['!cols'] = [
+            { wch: 15 },  // Course Code
+            { wch: 50 },  // Course Name
+            { wch: 10 },  // Hours
+            { wch: 15 },  // Type
+            { wch: 15 },  // Gained Hours
+            { wch: 15 }   // Remaining Hours
+          ];
+
+          // Add worksheet to workbook
+          XLSX.utils.book_append_sheet(wb, ws, 'Study Plan');
+
+          // Generate filename
+          const filename = `Study_Plan_${plan.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.xlsx`;
+          
+          // Download
+          XLSX.writeFile(wb, filename);
+        }
+
+        // Drag and Drop Handlers
+        let draggedElement = null;
+        let draggedCourseCode = null;
+        let draggedFromSemester = null;
+        let autoScrollInterval = null;
+        let scrollSpeed = 0;
+
+        function handleDragStart(e) {
+          draggedElement = e.target;
+          draggedCourseCode = e.target.dataset.courseCode;
+          draggedFromSemester = parseInt(e.target.dataset.semesterIndex);
+          
+          e.target.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/html', e.target.innerHTML);
+        }
+
+        function handleDragEnd(e) {
+          e.target.classList.remove('dragging');
+          
+          // Stop auto-scrolling
+          if (autoScrollInterval) {
+            clearInterval(autoScrollInterval);
+            autoScrollInterval = null;
+            scrollSpeed = 0;
+          }
+          
+          // Remove all drag-over effects
+          document.querySelectorAll('.semester-courses').forEach(el => {
+            el.classList.remove('drag-over');
+          });
+          document.querySelectorAll('.semester-card').forEach(el => {
+            el.classList.remove('invalid-drop');
+          });
+        }
+
+        function handleDragOver(e) {
+          if (e.preventDefault) {
+            e.preventDefault();
+          }
+          
+          const dropZone = e.target.closest('.semester-courses');
+          if (dropZone) {
+            dropZone.classList.add('drag-over');
+          }
+          
+          e.dataTransfer.dropEffect = 'move';
+          
+          // Auto-scroll when dragging near edges
+          const scrollThreshold = 100; // Distance from edge to trigger scroll (pixels)
+          const maxScrollSpeed = 20; // Maximum scroll speed (pixels per frame)
+          const mouseY = e.clientY;
+          const windowHeight = window.innerHeight;
+          
+          // Calculate scroll speed based on proximity to edge
+          let newScrollSpeed = 0;
+          
+          if (mouseY < scrollThreshold) {
+            // Near top edge - scroll up
+            const proximity = 1 - (mouseY / scrollThreshold);
+            newScrollSpeed = -Math.ceil(proximity * maxScrollSpeed);
+          } else if (mouseY > windowHeight - scrollThreshold) {
+            // Near bottom edge - scroll down
+            const proximity = (mouseY - (windowHeight - scrollThreshold)) / scrollThreshold;
+            newScrollSpeed = Math.ceil(proximity * maxScrollSpeed);
+          }
+          
+          // Update scroll speed
+          scrollSpeed = newScrollSpeed;
+          
+          // Start or stop scrolling interval
+          if (scrollSpeed !== 0 && !autoScrollInterval) {
+            autoScrollInterval = setInterval(() => {
+              if (scrollSpeed !== 0) {
+                window.scrollBy(0, scrollSpeed);
+              }
+            }, 16); // ~60fps
+          } else if (scrollSpeed === 0 && autoScrollInterval) {
+            clearInterval(autoScrollInterval);
+            autoScrollInterval = null;
+          }
+          
+          return false;
+        }
+
+        function handleDragLeave(e) {
+          const dropZone = e.target.closest('.semester-courses');
+          if (dropZone && !dropZone.contains(e.relatedTarget)) {
+            dropZone.classList.remove('drag-over');
+          }
+        }
+
+        function handleDrop(e) {
+          if (e.stopPropagation) {
+            e.stopPropagation();
+          }
+          e.preventDefault();
+          
+          // Stop auto-scrolling
+          if (autoScrollInterval) {
+            clearInterval(autoScrollInterval);
+            autoScrollInterval = null;
+            scrollSpeed = 0;
+          }
+
+          const dropTarget = e.target.closest('.semester-courses');
+          if (!dropTarget) {
+            console.log('No valid drop target found');
+            return;
+          }
+
+          const toSemesterIndex = parseInt(dropTarget.dataset.semesterIndex);
+          
+          console.log(`Drop event: from ${draggedFromSemester} to ${toSemesterIndex}`);
+          
+          // Don't drop on same semester
+          if (draggedFromSemester === toSemesterIndex) {
+            showValidation('Course is already in this semester', 'error');
+            return;
+          }
+
+          // Validate the move
+          const validation = validateCourseMove(draggedCourseCode, draggedFromSemester, toSemesterIndex);
+          
+          console.log('Validation result:', validation);
+          
+          if (!validation.valid) {
+            showValidation(validation.message, 'error');
+            return;
+          }
+
+          // Perform the move
+          console.log(`Performing move of ${draggedCourseCode}`);
+          moveCourse(draggedCourseCode, draggedFromSemester, toSemesterIndex);
+          showValidation(validation.message || 'Course moved successfully! ✓', 'success');
+
+          return false;
+        }
+
+        // Validate if a course can be moved
+        function validateCourseMove(courseCode, fromIndex, toIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          const toSemester = plan.semesters[toIndex];
+          const course = courses[courseCode];
+
+          if (!course) {
+            return { valid: false, message: 'Course not found' };
+          }
+
+          // Check if it's summer semester
+          if (toSemester.isSummer) {
+            // Summer rules: max 9 hours normally, but special case allows up to 12 hours
+            if (!course.isTheoretical && courseCode !== 'TR') {
+              return { valid: false, message: 'Only theoretical courses (and TR) can be taken in summer' };
+            }
+            
+            // Calculate new summer hours after adding the course
+            const newSummerHours = toSemester.hours + course.hours;
+            
+            // Check if this is a special case semester (marked as such)
+            const isSpecialCaseSemester = toSemester.isSpecialCase || false;
+            
+            // Determine max hours based on special case status
+            const maxSummerHours = isSpecialCaseSemester ? 12 : 9;
+            
+            if (newSummerHours > maxSummerHours) {
+              if (isSpecialCaseSemester) {
+                return { valid: false, message: `Summer special case limit is 12 hours (would be ${newSummerHours}h)` };
+              } else {
+                // Check if this could become a special case (total remaining hours 0-12)
+                const remainingCourses = Object.keys(courses).filter(code => {
+                  const selected = [...new Set(window.selected || [])];
+                  return !selected.includes(code) && code !== 'BMA001';
+                });
+                const remainingHours = remainingCourses.reduce((sum, code) => sum + (courses[code]?.hours || 0), 0);
+                
+                if (remainingHours > 0 && remainingHours <= 12 && newSummerHours <= 12) {
+                  return { valid: true, message: '⭐ Summer special case: Last semester with 0-12 hours remaining ✓' };
+                }
+                
+                return { valid: false, message: `Summer semester limit is 9 hours (would be ${newSummerHours}h). Special case (12h max) only for last semester with 0-12 hours remaining.` };
+              }
+            }
+
+            // TR can only be in summer
+            if (courseCode === 'TR') {
+              return { valid: true, message: 'Summer Training moved to summer ✓' };
+            }
+          } else {
+            // Normal semester rules
+            // TR can ONLY be in summer
+            if (courseCode === 'TR') {
+              return { valid: false, message: 'TR (Summer Training) can only be taken in summer semesters' };
+            }
+
+            // PC402 cannot be in summer
+            // (this is already a normal semester so it's ok)
+
+            // Check normal semester hour limit (max 21 hours)
+            const newHours = toSemester.hours + course.hours;
+            if (newHours > 21) {
+              return { valid: false, message: `Semester limit is 21 hours (would be ${newHours}h)` };
+            }
+            
+            // Special case notification when hitting exactly 21 hours
+            if (newHours === 21) {
+              return { valid: true, message: '⭐ Special case: 21 credit hours for last semester ✓' };
+            }
+          }
+
+          // Check prerequisites are met
+          const validation = validatePrerequisites(courseCode, toIndex);
+          if (!validation.valid) {
+            return validation;
+          }
+
+          return { valid: true, message: 'Move validated ✓' };
+        }
+
+        // Validate prerequisites for a course in a specific semester
+        function validatePrerequisites(courseCode, semesterIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          const course = courses[courseCode];
+          
+          // Get all courses completed before this semester
+          const completedBefore = new Set(selected); // Already completed
+          
+          for (let i = 0; i < semesterIndex; i++) {
+            plan.semesters[i].courses.forEach(code => completedBefore.add(code));
+          }
+
+          // Check if all prerequisites are met
+          const unmetPrereqs = course.prerequisites.filter(prereq => !completedBefore.has(prereq));
+          
+          if (unmetPrereqs.length > 0) {
+            return { 
+              valid: false, 
+              message: `Missing prerequisites: ${unmetPrereqs.join(', ')}. Complete these first or move to a later semester.` 
+            };
+          }
+
+          return { valid: true };
+        }
+
+        // Move course between semesters and re-plan
+        function moveCourse(courseCode, fromIndex, toIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          
+          console.log(`Moving ${courseCode} from semester ${fromIndex} to ${toIndex}`);
+          
+          // Store the course being moved
+          const movedCourse = courses[courseCode];
+          
+          // Remove from source semester
+          const fromSemester = plan.semesters[fromIndex];
+          const courseIndex = fromSemester.courses.indexOf(courseCode);
+          if (courseIndex > -1) {
+            fromSemester.courses.splice(courseIndex, 1);
+            fromSemester.hours -= movedCourse.hours;
+            console.log(`Removed from semester ${fromIndex}, new hours: ${fromSemester.hours}`);
+          }
+
+          // Add to destination semester
+          const toSemester = plan.semesters[toIndex];
+          toSemester.courses.push(courseCode);
+          toSemester.hours += movedCourse.hours;
+          console.log(`Added to semester ${toIndex}, new hours: ${toSemester.hours}`);
+
+          // RE-PLAN: Re-optimize from the earlier affected semester
+          // If we moved to an earlier semester (toIndex < fromIndex):
+          //   - The destination semester (toIndex) is now locked with the new course
+          //   - Re-plan from the semester after it to optimize the rest
+          // If we moved to a later semester (toIndex > fromIndex):
+          //   - The source semester (fromIndex) now has a gap
+          //   - Re-plan from fromIndex to fill the gap and optimize
+          
+          const replanStartIndex = toIndex < fromIndex ? toIndex : fromIndex;
+          console.log(`Triggering re-plan from semester ${replanStartIndex} onwards`);
+          replanAfterMove(replanStartIndex);
+          
+          console.log('Move completed');
+        }
+
+        // Re-plan remaining semesters after a course move
+        function replanAfterMove(fromIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          
+          console.log(`Re-planning from semester ${fromIndex} onwards`);
+          showValidation('🔄 Re-optimizing plan...', 'info');
+          
+          // Collect all completed courses up to and including the target semester
+          const completedCourses = new Set([...selected]); // Already completed from transcript
+          
+          for (let i = 0; i <= fromIndex; i++) {
+            plan.semesters[i].courses.forEach(code => completedCourses.add(code));
+          }
+          
+          console.log('Completed courses:', Array.from(completedCourses));
+          
+          // Collect all remaining courses from semesters after the move point
+          const remainingCourses = [];
+          for (let i = fromIndex + 1; i < plan.semesters.length; i++) {
+            remainingCourses.push(...plan.semesters[i].courses);
+          }
+          
+          console.log('Courses to re-schedule:', remainingCourses);
+          
+          // Keep semesters up to and including the target
+          const semestersToKeep = plan.semesters.slice(0, fromIndex + 1);
+          
+          // Determine the starting point for re-planning
+          // Calculate based on the semester we just filled
+          const lastKeptSemester = semestersToKeep[semestersToKeep.length - 1];
+          let nextTermNumber;
+          
+          if (lastKeptSemester.isSummer) {
+            // If last kept was summer, next is the following fall/spring term
+            // Extract year from summer name and continue
+            const yearMatch = lastKeptSemester.name.match(/(\d{4})/);
+            if (yearMatch) {
+              const year = parseInt(yearMatch[1]);
+              // Summer is between spring and fall, so next would be fall (term 1 of new year)
+              nextTermNumber = ((year - 2024) * 2) + 1;
+            } else {
+              nextTermNumber = fromIndex + 2; // Default fallback
+            }
+          } else {
+            // Regular semester - just increment
+            // Determine current term type from the semester name
+            const isFirstTerm = lastKeptSemester.name.includes('First');
+            const yearMatch = lastKeptSemester.name.match(/(\d{4})/);
+            
+            if (yearMatch) {
+              const year = parseInt(yearMatch[1]);
+              const baseYear = year - 2024;
+              
+              if (isFirstTerm) {
+                // After first term comes second term of same academic year
+                nextTermNumber = (baseYear * 2) + 2;
+              } else {
+                // After second term comes first term of next academic year
+                nextTermNumber = ((baseYear + 1) * 2) + 1;
+              }
+            } else {
+              nextTermNumber = fromIndex + 2; // Default fallback
+            }
+          }
+          
+          console.log(`Next term number: ${nextTermNumber}`);
+          
+          // Re-generate the plan for remaining courses
+          const newSemesters = generateRemainingPlan(
+            Array.from(completedCourses),
+            remainingCourses,
+            nextTermNumber
+          );
+          
+          // Replace the plan
+          plan.semesters = [...semestersToKeep, ...newSemesters];
+          
+          console.log('Re-plan complete, new semester count:', plan.semesters.length);
+          
+          // Refresh display
+          displayStudyPlan(currentPlanIndex);
+          showValidation('✅ Plan re-optimized successfully!', 'success');
+        }
+
+        // Generate plan for remaining courses
+        function generateRemainingPlan(completedCourses, remainingCourses, startTermNumber) {
+          const newSemesters = [];
+          let completed = [...completedCourses];
+          let toSchedule = [...remainingCourses];
+          
+          // Calculate current credit hours
+          const calculateHours = (courseList) => {
+            return courseList.reduce((sum, code) => {
+              if (code === 'BMA001') return sum;
+              return sum + (courses[code]?.hours || 0);
+            }, 0);
+          };
+          
+          let currentHours = calculateHours(completed);
+          let currentTermNumber = startTermNumber;
+          const maxIterations = 12;
+          let iterations = 0;
+          
+          console.log(`Re-planning from term ${currentTermNumber}, ${toSchedule.length} courses to schedule`);
+          
+          while (toSchedule.length > 0 && iterations < maxIterations) {
+            iterations++;
+            
+            const termType = (currentTermNumber % 2 === 1) ? 1 : 2;
+            console.log(`\n--- Re-planning term ${currentTermNumber} (type ${termType}) ---`);
+            
+            const remainingHours = calculateHours(toSchedule);
+            console.log(`   Remaining: ${toSchedule.length} courses, ${remainingHours}h`);
+            
+            let maxHours = 18;
+            
+            // FILTER: Get courses available for this term
+            let available = toSchedule.filter(code => {
+              const course = courses[code];
+              if (!course) return false;
+              
+              // Semester type must match
+              const courseSemesterType = getSemesterType(course.semester);
+              if (courseSemesterType !== termType) return false;
+              
+              // Prerequisites must be met
+              const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+              if (!prereqsMet) return false;
+              
+              // TR only in summer
+              if (code === 'TR') return false;
+              
+              // PC401 requires 85+ hours
+              if (code === 'PC401' && currentHours < 85) return false;
+              
+              return true;
+            });
+            
+            console.log(`   ${available.length} courses available`);
+            
+            // PRIORITIZE
+            available = available.map(code => {
+              const unlocks = Object.keys(courses).filter(c => 
+                courses[c].prerequisites.includes(code) && toSchedule.includes(c)
+              ).length;
+              
+              let priority = unlocks;
+              if (code === 'PC401' && currentHours >= 85) priority = 1000;
+              else if (code === 'PC402' && completed.includes('PC401')) priority = 999;
+              
+              return { code, priority, hours: courses[code].hours };
+            });
+            
+            available.sort((a, b) => {
+              if (b.priority !== a.priority) return b.priority - a.priority;
+              return b.hours - a.hours;
+            });
+            
+            available = available.map(item => item.code);
+            
+            // SELECT courses
+            const termCourses = [];
+            let termHours = 0;
+            
+            for (const code of available) {
+              const courseHours = courses[code].hours;
+              if (termHours + courseHours <= maxHours) {
+                termCourses.push(code);
+                termHours += courseHours;
+              }
+            }
+            
+            if (termCourses.length === 0) {
+              console.log('   No courses available, stopping');
+              break;
+            }
+            
+            // Add semester
+            const year = Math.floor((currentTermNumber + 1) / 2) + 2024;
+            const termName = termType === 1 ? 'First' : 'Second';
+            
+            newSemesters.push({
+              name: `${termName} Term ${year}-${year + 1}`,
+              courses: termCourses,
+              hours: termHours,
+              isSummer: false,
+              isSpecialCase: false
+            });
+            
+            completed.push(...termCourses);
+            toSchedule = toSchedule.filter(code => !termCourses.includes(code));
+            currentHours = calculateHours(completed);
+            
+            console.log(`   Added ${termCourses.length} courses (${termHours}h). Total: ${currentHours}h`);
+            
+            // ==========================================
+            // POST-SEMESTER CHECKS
+            // ==========================================
+            
+            // CHECK 1: TR Summer
+            if (termType === 2 && toSchedule.includes('TR') && currentHours >= 60) {
+              console.log(`   🌞 TR condition met, adding TR summer`);
+              
+              const trPrereqsMet = courses['TR'].prerequisites.every(prereq => completed.includes(prereq));
+              if (trPrereqsMet) {
+                newSemesters.push({
+                  name: `Summer Term ${year}-${year + 1}`,
+                  courses: ['TR'],
+                  hours: 2,
+                  isSummer: true,
+                  isSpecialCase: false
+                });
+                
+                completed.push('TR');
+                toSchedule = toSchedule.filter(code => code !== 'TR');
+                currentHours = calculateHours(completed);
+                
+                console.log(`   ✅ Added TR summer. Total: ${currentHours}h`);
+              }
+            }
+            
+            // Recalculate remaining
+            const newRemainingHours = calculateHours(toSchedule);
+            
+            // CHECK 3: Special Summer (≤12h after even semester - REGARDLESS of type mix)
+            // This check must come BEFORE CHECK 2 because it's more specific
+            if (termType === 2 && newRemainingHours > 0 && newRemainingHours <= 12 && toSchedule.length > 0) {
+              console.log(`   ⭐ Special summer case: ${newRemainingHours}h after even semester`);
+              
+              const summerCourses = toSchedule.filter(code => {
+                const course = courses[code];
+                if (!course) return false;
+                
+                const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+                if (!prereqsMet) return false;
+                
+                if (code === 'TR' && currentHours < 60) return false;
+                if (code === 'PC401' || code === 'PC402') return false;
+                
+                return true;
+              });
+                
+              if (summerCourses.length > 0) {
+                let summerHours = 0;
+                const selectedSummer = [];
+                
+                const prioritizedSummer = summerCourses.map(code => {
+                  const unlocks = Object.keys(courses).filter(c => 
+                    courses[c].prerequisites.includes(code) && toSchedule.includes(c)
+                  ).length;
+                  return { code, unlocks, hours: courses[code].hours };
+                }).sort((a, b) => {
+                  if (b.unlocks !== a.unlocks) return b.unlocks - a.unlocks;
+                  return b.hours - a.hours;
+                });
+                
+                for (const item of prioritizedSummer) {
+                  if (summerHours + item.hours <= 12) {
+                    selectedSummer.push(item.code);
+                    summerHours += item.hours;
+                  }
+                }
+                
+                if (selectedSummer.length > 0) {
+                  newSemesters.push({
+                    name: `Summer Term Special Case`,
+                    courses: selectedSummer,
+                    hours: summerHours,
+                    isSummer: true,
+                    isSpecialCase: true
+                  });
+                  
+                  completed.push(...selectedSummer);
+                  toSchedule = toSchedule.filter(code => !selectedSummer.includes(code));
+                  currentHours = calculateHours(completed);
+                  
+                  console.log(`   ✅ Added special summer: ${selectedSummer.length} courses`);
+                }
+              }
+            }
+            
+            // Recalculate again after potential summer addition
+            const finalRemainingHours = calculateHours(toSchedule);
+            
+            // CHECK 2: Special 21-Hour Semester
+            // This check comes AFTER CHECK 3 (more general fallback)
+            if (finalRemainingHours > 0 && finalRemainingHours <= 21 && toSchedule.length > 0) {
+              const remainingSemesterTypes = toSchedule.map(code => {
+                const course = courses[code];
+                return course ? getSemesterType(course.semester) : null;
+              }).filter(t => t !== null);
+              
+              const allType1 = remainingSemesterTypes.every(t => t === 1);
+              const allType2 = remainingSemesterTypes.every(t => t === 2);
+              
+              if (allType1 || allType2) {
+                console.log(`   ⭐ Special 21-hour case: all courses same type, ${finalRemainingHours}h`);
+                
+                const finalCourses = toSchedule.filter(code => {
+                  const course = courses[code];
+                  if (!course || code === 'TR') return false;
+                  
+                  const prereqsMet = course.prerequisites.every(prereq => completed.includes(prereq));
+                  if (!prereqsMet) return false;
+                  
+                  if (code === 'PC401' && currentHours < 85) return false;
+                  
+                  return true;
+                });
+                
+                if (finalCourses.length > 0) {
+                  const finalHours = calculateHours(finalCourses);
+                  const nextTermNumber = currentTermNumber + 1;
+                  const nextTermType = (nextTermNumber % 2 === 1) ? 1 : 2;
+                  const nextYear = Math.floor((nextTermNumber + 1) / 2) + 2024;
+                  const nextTermName = nextTermType === 1 ? 'First' : 'Second';
+                  
+                  newSemesters.push({
+                    name: `${nextTermName} Term ${nextYear}-${nextYear + 1}`,
+                    courses: finalCourses,
+                    hours: finalHours,
+                    isSummer: false,
+                    isSpecialCase: true
+                  });
+                  
+                  completed.push(...finalCourses);
+                  toSchedule = toSchedule.filter(code => !finalCourses.includes(code));
+                  currentHours = calculateHours(completed);
+                  
+                  console.log(`   ✅ Added special 21-hour semester: ${finalCourses.length} courses`);
+                }
+              }
+            }
+            
+            currentTermNumber++;
+            if (currentTermNumber > 12) {
+              console.log('⚠️ Reached maximum term (12)');
+              break;
+            }
+          }
+          
+          console.log(`\nRe-planning complete: ${newSemesters.length} new semesters`);
+          if (toSchedule.length > 0) {
+            console.log(`⚠️ ${toSchedule.length} courses not scheduled: ${toSchedule.join(', ')}`);
+          }
+          
+          return newSemesters;
+        }
+
+        // Add summer semester after a specific semester
+        function addSummerSemesterAfter(afterIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          
+          // Determine the year based on the semester after which we're adding
+          const afterSemester = plan.semesters[afterIndex];
+          let year = 2024;
+          
+          // Extract year from semester name if possible
+          const yearMatch = afterSemester.name.match(/(\d{4})/);
+          if (yearMatch) {
+            year = parseInt(yearMatch[1]);
+          }
+          
+          // Check if remaining hours qualify for special case
+          const remainingCourses = Object.keys(courses).filter(code => {
+            const selected = [...new Set(window.selected || [])];
+            return !selected.includes(code) && code !== 'BMA001';
+          });
+          const remainingHours = remainingCourses.reduce((sum, code) => sum + (courses[code]?.hours || 0), 0);
+          
+          const isSpecialCase = (remainingHours > 0 && remainingHours <= 12);
+          
+          // Create summer semester
+          const summerSemester = {
+            name: `Summer Term ${year}-${year + 1}${isSpecialCase ? ' (Special Case)' : ''}`,
+            courses: [],
+            hours: 0,
+            isSummer: true,
+            isSpecialCase: isSpecialCase
+          };
+
+          // Insert after the specified index
+          plan.semesters.splice(afterIndex + 1, 0, summerSemester);
+          
+          displayStudyPlan(currentPlanIndex);
+          
+          const maxHours = isSpecialCase ? 12 : 9;
+          const message = isSpecialCase 
+            ? `⭐ Summer special case added after ${afterSemester.name}! Drag theoretical courses here (max ${maxHours} hours - any semester 1-8).`
+            : `Summer semester added after ${afterSemester.name}! Drag courses here (max ${maxHours} hours, theoretical only).`;
+          
+          showValidation(message, 'success');
+        }
+
+        // Delete semester
+        function deleteSemester(semesterIndex) {
+          const plan = generatedPlans[currentPlanIndex];
+          const semester = plan.semesters[semesterIndex];
+          
+          if (!semester.isSummer) {
+            showValidation('Cannot delete regular semesters, only summer semesters.', 'error');
+            return;
+          }
+
+          if (semester.courses.length > 0) {
+            if (!confirm(`This summer semester has ${semester.courses.length} course(s). Delete anyway? Courses will be unscheduled.`)) {
+              return;
+            }
+          }
+
+          plan.semesters.splice(semesterIndex, 1);
+          displayStudyPlan(currentPlanIndex);
+          showValidation('Summer semester deleted.', 'success');
+        }
+
+        // Reset plan to original
+        function resetPlan() {
+          if (!confirm('Reset plan to original? All your changes will be lost.')) {
+            return;
+          }
+          
+          generateMultiplePlans();
+          showValidation('Plan reset to original.', 'success');
+        }
+
+        // Show validation message
+        function showValidation(message, type = 'info') {
+          const msgDiv = document.getElementById('validationMessage');
+          if (!msgDiv) return;
+          
+          msgDiv.className = `validation-message ${type}`;
+          msgDiv.textContent = message;
+          msgDiv.style.display = 'block';
+          
+          setTimeout(() => {
+            msgDiv.style.display = 'none';
+          }, 5000);
+        }
+
+        // Generate optimized study plan
+        function generateMultiplePlans() {
+          addDebugLog('\n🎓 Generating optimized study plan...', 'info');
+          
+          // Try to detect current term from most recent PDF parse
+          let detectedStartTerm = null;
+          
+          // Check if we have stored PDF course data
+          if (window.lastParsedPdfCourses && window.lastParsedPdfCourses.length > 0) {
+            const currentTerm = detectCurrentTerm(window.lastParsedPdfCourses);
+            
+            if (currentTerm.isDetected) {
+              addDebugLog(`\n🔍 CURRENT TERM DETECTED: Term ${currentTerm.termNumber}`, 'info');
+              addDebugLog(`   Currently registered: ${currentTerm.registeredCourses.length} courses`, 'info');
+              
+              // Validate current registration
+              const uniqueSelected = [...new Set(selected)];
+              const validation = validateCurrentRegistration(currentTerm, uniqueSelected);
+              
+              if (!validation.isValid) {
+                addDebugLog(`\n⚠️ REGISTRATION VIOLATIONS DETECTED:`, 'warning');
+                validation.violations.forEach(v => {
+                  addDebugLog(`   ❌ ${v.code}: ${v.reason}`, 'error');
+                });
+              } else {
+                addDebugLog(`   ✅ Current registration is valid`, 'success');
+              }
+              
+              detectedStartTerm = currentTerm.termNumber;
+            }
+          }
+          
+          // SAFEGUARD: Calculate minimum term based on completed courses
+          const uniqueSelected = [...new Set(selected)];
+          let maxCompletedSemester = 0;
+          
+          uniqueSelected.forEach(code => {
+            if (courses[code] && courses[code].semester > 0) {
+              maxCompletedSemester = Math.max(maxCompletedSemester, courses[code].semester);
+            }
+          });
+          
+          // Next semester after the highest completed
+          const minimumStartTerm = maxCompletedSemester + 1;
+          
+          // Use detected term, but ensure it's not less than minimum
+          let finalStartTerm = detectedStartTerm || minimumStartTerm;
+          if (finalStartTerm < minimumStartTerm) {
+            addDebugLog(`\n⚠️ Detected term ${finalStartTerm} is less than minimum ${minimumStartTerm} (based on completed Semester ${maxCompletedSemester})`, 'warning');
+            finalStartTerm = minimumStartTerm;
+          }
+          
+          // Ensure we start from at least term 1
+          if (finalStartTerm < 1) finalStartTerm = 1;
+          
+          addDebugLog(`\n📅 Starting plan from Term ${finalStartTerm} (max completed semester: ${maxCompletedSemester})`, 'info');
+          
+          generatedPlans = [];
+          
+          // Generate single OPTIMIZED plan with all requirements:
+          // 1. Prioritizes courses that unlock the most other courses
+          // 2. Smart dependency management
+          // 3. Projects (PC401, PC402) get highest priority when eligible
+          // 4. Fills semesters to maximum hours (18 or 21 at special cases)
+          // 5. Aims for fastest graduation
+          // 6. Automatically adds Summer term with TR when 60 hours gained
+          const optimizedPlan = generateStudyPlan('optimized', finalStartTerm);
+          generatedPlans.push({
+            name: 'Optimized Study Plan',
+            semesters: optimizedPlan,
+            strategy: 'optimized'
+          });
+
+          addDebugLog(`✅ Generated optimized study plan with ${optimizedPlan.length} semesters`, 'success');
+
+          // Display plan selector (even though there's only one plan)
+          const selectorDiv = document.getElementById('planSelectorDiv');
+          const selector = document.getElementById('planSelector');
+          selector.innerHTML = '';
+
+          generatedPlans.forEach((plan, index) => {
+            const btn = document.createElement('button');
+            btn.className = `plan-option ${index === 0 ? 'active' : ''}`;
+            btn.textContent = plan.name;
+            btn.onclick = () => {
+              document.querySelectorAll('.plan-option').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              currentPlanIndex = index;
+              displayStudyPlan(index);
+            };
+            selector.appendChild(btn);
+          });
+
+          selectorDiv.style.display = 'block';
+          displayStudyPlan(0);
+        }
+
+        // Handle generate plan button
+        document.getElementById('generatePlanBtn').addEventListener('click', function() {
+          if (selected.length === 0) {
+            alert('Please upload a student transcript first!');
+            return;
+          }
+
+          generateMultiplePlans();
+        });
+
+        // Handle file upload
+        document.getElementById('pdfInput').addEventListener('change', async function(e) {
+          const file = e.target.files[0];
+          if (!file) {
+            console.log('No file selected');
+            return;
+          }
+
+          console.log('File selected:', file.name, file.type, file.size);
+          
+          // ===== FILE VALIDATION =====
+          const maxSize = 10 * 1024 * 1024; // 10MB limit
+          if (file.size > maxSize) {
+            alert(`File too large! Maximum size is 10MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+            addDebugLog(`❌ File too large: ${(file.size / 1024 / 1024).toFixed(2)}MB (max 10MB)`, 'error');
+            return;
+          }
+          
+          debugLog = []; // Clear debug log
+          addDebugLog(`🚀 Starting to process: ${file.name} (${(file.size / 1024).toFixed(2)}KB)`, 'info');
+
+          let result;
+          
+          // Check file type
+          if (file.name.endsWith('.pdf') || file.type === 'application/pdf') {
+            addDebugLog('📄 Detected PDF file', 'info');
+            result = await parsePDF(file);
+          } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls') || 
+                     file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+                     file.type === 'application/vnd.ms-excel') {
+            addDebugLog('📊 Detected Excel file', 'info');
+            result = await parseExcel(file);
+          } else {
+            addDebugLog(`❌ Unsupported file type: ${file.type}. Please upload PDF or Excel file.`, 'error');
+            alert('Please upload a PDF or Excel file');
+            return;
+          }
+
+          if (!result) {
+            addDebugLog('❌ Failed to parse file', 'error');
+            return;
+          }
+
+          const { courses: pdfCourses, studentInfo } = result;
+
+          if (!pdfCourses || pdfCourses.length === 0) {
+            addDebugLog('⚠️ No courses found in the file', 'warning');
+            alert('No courses found in the uploaded file. Please check the file format.');
+            return;
+          }
+
+          // Store PDF courses for term detection
+          window.lastParsedPdfCourses = pdfCourses;
+          addDebugLog(`💾 Stored ${pdfCourses.length} course records for analysis`, 'info');
+
+          // Display student info
+          if (studentInfo.name) {
+            document.getElementById('studentInfo').style.display = 'block';
+            document.getElementById('studentName').textContent = `👤 Name: ${studentInfo.name}`;
+            document.getElementById('studentId').textContent = `🆔 ID: ${studentInfo.id || 'N/A'}`;
+            document.getElementById('studentLevel').textContent = `📚 Level: ${studentInfo.level || 'N/A'}`;
+            
+            if (studentInfo.gpa) {
+              document.getElementById('gpaValue').textContent = studentInfo.gpa;
+              const gpaNum = parseFloat(studentInfo.gpa);
+              document.getElementById('gpaGrade').textContent = 
+                gpaNum >= 3.7 ? 'Excellent' : 
+                gpaNum >= 3.0 ? 'Very Good' : 
+                gpaNum >= 2.5 ? 'Good' : 'Pass';
+            }
+          }
+
+          // Auto-select courses
+          const stats = autoSelectCourses(pdfCourses);
+          
+          // ===== CRITICAL SAFEGUARD: Remove any duplicates from selected array =====
+          const beforeDedup = selected.length;
+          selected = [...new Set(selected)];  // Convert to Set and back to remove duplicates
+          const afterDedup = selected.length;
+          
+          if (beforeDedup !== afterDedup) {
+            addDebugLog(`⚠️ WARNING: Removed ${beforeDedup - afterDedup} duplicate entries from selected courses!`, 'error');
+            addDebugLog(`   Before: ${beforeDedup} courses, After: ${afterDedup} courses`, 'warning');
+          } else {
+            addDebugLog(`✅ No duplicates found in selected courses (${afterDedup} unique courses)`, 'success');
+          }
+          
+          // Sanity check: A typical 4th year student should have ~25-30 courses completed
+          if (afterDedup > 40) {
+            addDebugLog(`⚠️⚠️ SANITY CHECK FAILED: ${afterDedup} courses seems too high!`, 'error');
+            addDebugLog(`   💡 This might indicate duplicate matching or program mismatch`, 'error');
+            addDebugLog(`   💡 Check if you selected the correct program (IT vs AI) at the top of the page`, 'warning');
+          } else if (afterDedup < 10) {
+            addDebugLog(`⚠️ SANITY CHECK: Only ${afterDedup} courses matched`, 'warning');
+            addDebugLog(`   💡 This might indicate matching issues - check the debug log for unmatched courses`, 'warning');
+          } else {
+            addDebugLog(`✅ Sanity check passed: ${afterDedup} courses is reasonable for year 4`, 'success');
+          }
+          
+          // Verify no failing courses were selected
+          addDebugLog(`\n🔍 VERIFICATION: Checking selected courses...`, 'info');
+          const uniqueSelected = [...new Set(selected)];
+          addDebugLog(`   Total selected: ${uniqueSelected.length} unique courses`, 'info');
+          
+          // Check if IT438 was selected (for debugging)
+          if (uniqueSelected.includes('IT438')) {
+            addDebugLog(`   ⚠️ WARNING: IT438 (Communication Technology) was selected - this might be an error!`, 'error');
+          } else {
+            addDebugLog(`   ✅ IT438 (Communication Technology) NOT selected`, 'success');
+          }
+          
+          // Show statistics
+          document.getElementById('statsContainer').style.display = 'grid';
+          calculateStatistics();
+
+          // Show remaining courses
+          document.getElementById('remainingCourses').style.display = 'block';
+          showRemainingCourses();
+
+          // Show study plan generator
+          document.getElementById('studyPlanContainer').style.display = 'block';
+
+          addDebugLog(`✨ Processing complete!`, 'success');
+          
+          // Auto-show debug log
+          document.getElementById('debugLog').classList.add('show');
+          document.getElementById('debugToggle').textContent = '🔍 Hide Debug Log';
+        });
+
+        // Make upload box clickable
+        document.getElementById('uploadBox').addEventListener('click', function() {
+          document.getElementById('pdfInput').click();
+        });
+
+        // Prevent default drag and drop behavior
+        document.getElementById('uploadBox').addEventListener('dragover', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.style.borderColor = '#764ba2';
+          this.style.background = '#f8f9ff';
+        });
+
+        document.getElementById('uploadBox').addEventListener('dragleave', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.style.borderColor = '#667eea';
+          this.style.background = 'white';
+        });
+
+        document.getElementById('uploadBox').addEventListener('drop', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.style.borderColor = '#667eea';
+          this.style.background = 'white';
+          
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            document.getElementById('pdfInput').files = files;
+            document.getElementById('pdfInput').dispatchEvent(new Event('change'));
+          }
+        });
+
+        // Parse Excel file
+        async function parseExcel(file) {
+          try {
+            addDebugLog('📊 Loading Excel file...', 'info');
+            const arrayBuffer = await file.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const data = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+            
+            // Convert to text format similar to PDF
+            let text = '';
+            data.forEach(row => {
+              text += row.join(' ') + '\n';
+            });
+
+            addDebugLog('✅ Excel loaded successfully', 'success');
+            return extractCoursesFromText(text);
+          } catch (error) {
+            addDebugLog(`❌ Error parsing Excel: ${error.message}`, 'error');
+            return null;
+          }
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <h2 style="position: fixed; top: 0px">
+      New Regulation -( <span id="it" class="program active">IT</span> )- (
+      <span id="ai" class="program">AI</span>) Courses
+    </h2>
+
+    <!-- PDF Upload Interface -->
+    <div class="upload-container">
+      <div class="upload-box" id="uploadBox">
+        <input type="file" id="pdfInput" accept=".pdf,.xlsx" />
+        <label for="pdfInput" class="upload-label">📄 Upload Student Record (PDF/Excel)</label>
+        <p class="upload-hint">Click to upload بيان حالة - PDF or Excel format</p>
+      </div>
+
+      <!-- Student Info -->
+      <div class="student-info" id="studentInfo" style="display: none;">
+        <h4>📋 Student Information</h4>
+        <p id="studentName"></p>
+        <p id="studentId"></p>
+        <p id="studentLevel"></p>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-container" id="statsContainer" style="display: none;">
+        <div class="stat-card">
+          <h3>Credit Hours</h3>
+          <div class="stat-value" id="creditHours">0/135</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="creditProgress" style="width: 0%"></div>
+          </div>
+          <div class="stat-label" id="creditPercentage">0% Complete</div>
+        </div>
+
+        <div class="stat-card">
+          <h3>GPA</h3>
+          <div class="stat-value" id="gpaValue">0.00</div>
+          <div class="stat-label" id="gpaGrade">Not Available</div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Completed Courses</h3>
+          <div class="stat-value" id="completedCount">0</div>
+          <div class="stat-label" id="remainingCount">0 Remaining</div>
+        </div>
+      </div>
+
+      <!-- Remaining Courses -->
+      <div class="remaining-courses" id="remainingCourses" style="display: none;">
+        <h3>📚 Remaining Courses</h3>
+        <div class="course-list" id="courseList"></div>
+      </div>
+
+      <!-- Study Plan Generator -->
+      <div class="study-plan-container" id="studyPlanContainer" style="display: none;">
+        <div class="study-plan-header">
+          <h3>🎓 Study Plan Generator</h3>
+          <button class="generate-plan-btn" id="generatePlanBtn">Generate Optimized Study Plan</button>
+        </div>
+        
+        <div id="planSelectorDiv" style="display: none;">
+          <div class="plan-selector" id="planSelector"></div>
+        </div>
+
+        <div id="studyPlanDisplay"></div>
+      </div>
+
+      <!-- Debug Log -->
+      <div class="debug-container">
+        <button class="debug-toggle" id="debugToggle">🔍 Show Debug Log</button>
+        <div class="debug-log" id="debugLog"></div>
+      </div>
+    </div>
+
+    <table id="courses_table"><tr id="semester-1"><td class="header">Semester 1</td><td id="IT111" class="course">Electronics</td><td id="MA111" class="course">Mathematics1</td><td id="HU111" class="course">Technical Report Writing</td><td id="HU413" class="course">Human Rights</td><td id="MA112" class="course">Discrete Math</td><td id="IT110" class="course">Introduction to Computers</td></tr><tr id="semester-2"><td class="header">Semester 2</td><td id="ST121" class="course">Probability and Statistics-1</td><td id="HU112" class="course">Creative and Scientific Thinking</td><td id="MA113" class="course">Mathematics-2</td><td id="HU101" class="course">Micro Economics</td><td id="IT113" class="course">Logic Design</td><td id="CS112" class="course">Programming Language</td></tr><tr id="semester-3"><td class="header">Semester 3</td><td id="CS215" class="course">Object Oriented Programing</td><td id="DS211" class="course">Introduction to Database systems</td><td id="MA214" class="course">Mathematics-3 </td><td id="IT231" class="course">Computer Networks Technology</td><td id="ST222" class="course">Probability and Statistics-2</td><td id="CS240" class="course">Introduction to Software Engineering</td></tr><tr id="semester-4"><td class="header">Semester 4</td><td id="IT217" class="course">Introduction to Operation Research</td><td id="CS216" class="course">Data Structure</td><td id="AI321" class="course">Machine Learning Fundamentals</td><td id="IT230" class="course">Web Technology</td><td id="HU427" class="course">Entrepreneurship</td><td id="LB211" class="course">Networking Fundamentals lab</td></tr><tr id="semester-5"><td class="header">Semester 5</td><td id="LB312" class="course">Network Routing and Switching-Lab</td><td id="AI311" class="course">Artificial intelligence</td><td id="CS319" class="course">Operating Systems</td><td id="IT212" class="course">Digital Signal Processing</td><td id="CS318" class="course">Computer Organization</td><td id="CS341" class="course">Algorithms analysis and Design</td></tr><tr id="semester-6"><td class="header">Semester 6</td><td id="IT322" class="course">Pattern Recognition</td><td id="IT333" class="course">Information Computer Networks Security</td><td id="AI448" class="course">op-Natural Language Processing</td><td id="CS344" class="course">Advanced Software Engineering</td><td id="IT343" class="course">Microcontroller</td><td id="LB313" class="course">Ethical Hacking-lab</td></tr><tr id="semester-7"><td class="header">Semester 7</td><td id="LB421" class="course">Selected labs in Software Engineering</td><td id="IT423" class="course">Embedded Systems</td><td id="IT221" class="course">Computer Graphics</td><td id="IT434" class="course">Advanced Computer Networks</td><td id="PC401" class="course">Project (1)</td><td id="IT438" class="course">Communication Technology</td></tr><tr id="semester-8"><td class="header">Semester 8</td><td id="IT436" class="course">Cloud Computing Networking</td><td id="AI435" class="course">Semantic Web and ontology</td><td id="IT439" class="course">Wireless and Mobile Networks</td><td id="HU402" class="course">Fundamental of Management</td><td id="PC402" class="course">Project (2)</td><td id="LB431" class="course">Selected labs in AI</td></tr><tr id="additional-courses"><td class="header">Additional courses</td><td id="TR" class="course">Summer Training</td><td id="BMA001" class="course">Mathematics-0</td></tr></table>
+    <br>
+
+    <table id="legend">
+      <tbody><tr>
+        <td class="selected" style="width: 30px"></td>
+        <td>Selected courses</td>
+      </tr>
+      <tr>
+        <td class="direct" style="width: 30px"></td>
+        <td>Direct prerequisite</td>
+      </tr>
+      <tr>
+        <td class="prev" style="width: 30px"></td>
+        <td>Indirect prerequisite</td>
+      </tr>
+      <tr>
+        <td class="next" style="width: 30px"></td>
+        <td>Next courses</td>
+      </tr>
+    </tbody></table>
+    <div id="div_sel"></div>
+    <label class="switch">
+      <input id="selectMulti" type="checkbox">
+      <span class="slider"></span>
+    </label>
+    Select multiple courses
+  
+
+
+ 
+<veepn-lock-screen><template shadowrootmode="open"><style>html{box-sizing:border-box;text-size-adjust:100%;word-break:normal;tab-size:4}*,:before,:after{background-repeat:no-repeat;box-sizing:border-box}:before,:after{text-decoration:inherit;vertical-align:inherit}*{padding:0;margin:0}hr{overflow:visible;height:0;color:inherit;border:0;border-top:1px solid}details,main{display:block}summary{display:list-item}small{font-size:80%}[hidden]{display:none!important}abbr[title]{border-bottom:none;text-decoration:underline;text-decoration:underline dotted}a{background-color:transparent}a:active,a:hover{outline-width:0}code,kbd,pre,samp{font-family:monospace}pre{font-size:1em}b,strong{font-weight:bolder}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{border-color:inherit;text-indent:0}iframe{border-style:none}input{border-radius:0}[type=number]::-webkit-inner-spin-button,[type=number]::-webkit-outer-spin-button{height:auto}[type=search]{appearance:textfield;outline-offset:-2px}[type=search]::-webkit-search-decoration{appearance:none}textarea{overflow:auto;resize:vertical}button,input,optgroup,select,textarea{font:inherit;color:inherit}optgroup{font-weight:700}button{overflow:visible}button,select{text-transform:none}button,[type=button],[type=reset],[type=submit],[role=button]{cursor:pointer}button::-moz-focus-inner,[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner{border-style:none;padding:0}button,html [type=button],[type=reset],[type=submit]{appearance:auto}button,input,select,textarea{background-color:transparent;border-style:none}button:-moz-focusring,[type=button]::-moz-focus-inner,[type=reset]::-moz-focus-inner,[type=submit]::-moz-focus-inner{outline:1px dotted ButtonText}select{appearance:none}a:focus,button:focus,input:focus,select:focus,textarea:focus{outline-width:0}select::-ms-expand{display:none}select::-ms-value{color:currentcolor}legend{border:0;color:inherit;display:table;white-space:normal;max-width:100%}::-webkit-file-upload-button{appearance:auto;color:inherit;font:inherit}[disabled]{cursor:default}img{border-style:none}progress{vertical-align:baseline}[aria-busy=true]{cursor:progress}[aria-controls]{cursor:pointer}[aria-disabled=true]{cursor:default}ul,ol{list-style-type:none}figure{margin:0}@keyframes slide-in{0%{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.gradient-blue{background:radial-gradient(106.41% 128.47% at 50.15% 128.47%,#23abff,#3066ff)}.gradient-green{background:radial-gradient(92.26% 118.88% at 50.15% .13%,#00c3c3,#00aab3)}.gradient-purple{background:radial-gradient(165.12% 115.56% at 50.15% .13%,#a15aff,#00a0eb)}.bg-blue{background-color:#f2f5ff}.bg-purple{background-color:#f7f0ff}.bg-green{background-color:#ebffed}.lock-screen{font-family:FigtreeVF,sans-serif;letter-spacing:normal;position:fixed;z-index:2147483638;right:24px;bottom:24px;width:327px;border-radius:24px;overflow:hidden;box-shadow:0 24px 32px #00000014;animation:slide-in .3s ease-in-out forwards}.lock-screen__content{position:relative;padding:24px 24px 64px}.lock-screen__close{position:absolute;top:16px;right:16px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;opacity:.5}.lock-screen__label{height:26px;width:fit-content;border-radius:50px;background-color:#fff3;padding-inline:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:12px;line-height:18px;margin:-8px auto 16px}.lock-screen__title{color:#fff;text-align:center;font-size:20px;line-height:28px;font-weight:600;margin-bottom:8px}.lock-screen__description{color:#f5f6f7;text-align:center;font-size:14px;line-height:20px}.lock-screen__description b{font-weight:600}.lock-screen__card{position:relative;z-index:1;margin-top:-44px;background-color:#fff;border-radius:24px;padding:32px 20px 20px}.lock-screen__inner{margin-bottom:24px}.lock-screen__submit{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:16px;height:40px;width:100%;border-radius:12px;padding-inline:16px;background-color:#f70;color:#fff;margin-bottom:16px}.lock-screen__skip{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;color:#82829c;margin-inline:auto}.price-card{border:1px solid #f2f2fc;background:linear-gradient(254.14deg,#fafbff .04%,#f5f8ff 100.04%);border-radius:24px;padding:24px 28px}.price-card__label{color:#4a5764;text-align:center;font-size:14px;line-height:20px;text-transform:uppercase;margin-bottom:16px}.price-card__price{display:flex;justify-content:center;align-items:flex-start;column-gap:2px;margin-bottom:12px}.price-card__currency{color:#515478;font-size:18px;line-height:28px}.price-card__number{color:#14142a;text-align:center;font-size:64px;line-height:54px}.price-card__wrap{display:flex;flex-direction:column}.price-card__decimal{color:#515478;font-size:18px;line-height:28px;font-weight:600}.price-card__period{color:#515478;font-size:14px;line-height:20px;margin-top:-6px}.price-card__discount{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:12px}.price-card__discount-divider{position:absolute;z-index:0;top:50%;left:0;width:100%;height:1px;background-color:#dbe2f9;transform:translateY(-50%)}.price-card__discount-icon{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%)}.price-card__discount-text{position:relative;z-index:2;color:#fff;font-size:12px;font-weight:600;line-height:18px}.price-card__features{display:flex;align-items:center;justify-content:center;column-gap:16px}.price-card__feature{color:#222e3a;font-size:14px;line-height:20px;display:flex;align-items:center;gap:6px}.price-card__feature:before{content:"";display:block;width:4px;height:4px;background-color:#20df9e;border-radius:50%;flex-shrink:0}.features-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.features-list__item{display:flex;flex-direction:column;align-items:center;gap:6px}.features-list__icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center}.features-list__text{color:#293a53;text-align:center;font-size:16px;line-height:24px;letter-spacing:-.1px}</style></template><style>@font-face{font-family:FigtreeVF;src:url(chrome-extension://majdfhpaihoncoakbjgbdhglocklcgno/fonts/FigtreeVF.woff2) format("woff2 supports variations"),url(chrome-extension://majdfhpaihoncoakbjgbdhglocklcgno/fonts/FigtreeVF.woff2) format("woff2-variations");font-weight:100 1000;font-display:swap}</style></veepn-lock-screen></body></html>
